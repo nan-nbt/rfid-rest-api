@@ -76,7 +76,7 @@ RFIDAPI is an ASP.NET Core Web API built with .NET 9 (x86) for managing and cont
 
 ## Project Structure
 
-``text
+```text
 rfidapi_test/
 ├── Configuarations/
 │   └── AppDbContext.cs            # EF Core DbContext (RFIDAPI.Configurations)
