@@ -1,6 +1,6 @@
 # RFIDAPI
 
-RFIDAPI is an ASP.NET Core Web API built with .NET 9 (x86) for managing and controlling UHF RFID reader devices over TCP/IP. It supports reading/writing EPC tags, managing device connection sessions, executing manufacturing and warehouse workflows (production scan, warehouse stock-in, and warehouse stock-out), and securing operations via IAM OAuth 2.0 / OpenID Connect with Role-Based Access Control (RBAC).
+RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It provides secured reader operations and manufacturing and warehouse workflows.
 
 ---
 
@@ -10,6 +10,7 @@ RFIDAPI is an ASP.NET Core Web API built with .NET 9 (x86) for managing and cont
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
 - [Requirements & Prerequisites](#requirements--prerequisites)
+- [Database Schema](#database-schema)
 - [Configuration](#configuration)
 - [Authentication & RBAC](#authentication--rbac)
 - [Build & Run](#build--run)
@@ -78,54 +79,21 @@ RFIDAPI is an ASP.NET Core Web API built with .NET 9 (x86) for managing and cont
 
 ```text
 rfidapi_test/
-├── Configuarations/
-│   └── AppDbContext.cs            # EF Core DbContext (RFIDAPI.Configurations)
-├── Constants/
-│   └── ConnectionStatus.cs        # Connection status string constants (RFIDAPI.Constants)
-├── Controllers/
-│   └── UhfController.cs           # Protected RFID API endpoints with RBAC (RFIDAPI.Controllers)
-├── Helpers/
-│   ├── DataConvert.cs             # Hex string / byte array helpers (RFIDAPI.Helpers)
-│   ├── StringUtils.cs             # String validation utilities (RFIDAPI.Helpers)
-│   └── UHFAPI.cs                  # Native UHF reader driver wrapper (RFIDAPI.Helpers)
-├── libs/                          # Native x86 DLLs copied to output directory
-│   ├── UHFAPI.dll
-│   ├── UHFControl.dll
-│   ├── Newtonsoft.Json.dll
-│   └── ...
-├── Managers/
-│   └── RfidConnectionManager.cs   # Concurrent in-memory connection tracker (RFIDAPI.Managers)
-├── Models/
-│   ├── RfidConnection.cs          # Active connection session model (RFIDAPI.Models)
-│   └── SampleBarcode.cs           # sample_barcode entity model (RFIDAPI.Models)
-├── Properties/
-│   └── launchSettings.json        # Launch profiles (http: 5083, https: 7121)
-├── appsettings.json               # Default configuration template
-├── appsettings.dev.json           # Development environment configuration
-├── appsettings.example.json       # Example configuration template
-├── Program.cs                     # Application bootstrap, IAM JWT Bearer auth, DI (RFIDAPI)
-├── RFIDAPI.csproj                 # Project file (net9.0, x86, NuGet packages)
-├── RFIDAPI.http                   # REST Client file with IAM token and endpoint calls
-├── UhfTagInfo.cs                  # Tag telemetry structure (RFIDAPI.Models)
-└── rfid-icon.ico                  # Application icon
+|-- Configuarations/AppDbContext.cs
+|-- Constants/                   # API status and response constants
+|-- Controllers/UHFController.cs # RFID API endpoints
+|-- Helpers/                     # Conversion, validation, native API wrapper
+|-- Managers/RFIDConnectionManager.cs
+|-- Models/                      # RFID connection and sample barcode models
+|-- Services/UHFService.cs       # Reader operations and database workflows
+|-- libs/                        # Native and interop DLLs
+|-- Properties/launchSettings.json
+|-- appsettings*.json
+|-- Program.cs
+|-- RFIDAPI.csproj
+|-- RFIDAPI.http
+`-- UHFTAGInfo.cs
 ```
-
-### Namespace Architecture
-
-The project follows a specific {Root}.{Layer} namespace architecture using modern C# file-scoped namespaces:
-
-| Namespace | Files | Description |
-|---|---|---|
-| RFIDAPI | [Program.cs](Program.cs) | Application entry point, host builder, middleware, and dependency injection setup. |
-| RFIDAPI.Configurations | [Configuarations/AppDbContext.cs](Configuarations/AppDbContext.cs) | Entity Framework Core context and database configuration. |
-| RFIDAPI.Constants | [Constants/ConnectionStatus.cs](Constants/ConnectionStatus.cs) | Constant values and status string definitions. |
-| RFIDAPI.Controllers | [Controllers/UhfController.cs](Controllers/UhfController.cs) | API controllers handling HTTP routing, parameters, and responses. |
-| RFIDAPI.Helpers | [Helpers/DataConvert.cs](Helpers/DataConvert.cs), [Helpers/StringUtils.cs](Helpers/StringUtils.cs), [Helpers/UHFAPI.cs](Helpers/UHFAPI.cs) | Utility methods, data format conversions, and low-level P/Invoke wrapper for the native UHF library. |
-| RFIDAPI.Managers | [Managers/RfidConnectionManager.cs](Managers/RfidConnectionManager.cs) | Stateful in-memory connection and device exclusivity manager. |
-| RFIDAPI.Models | [Models/RfidConnection.cs](Models/RfidConnection.cs), [Models/SampleBarcode.cs](Models/SampleBarcode.cs), [UhfTagInfo.cs](UhfTagInfo.cs) | Domain entities, database models, session state, and tag telemetry data structures. |
-| RFIDAPI.Services | [Services/UhfService.cs](Services/UhfService.cs) | Hardware communication service and business workflow execution logic. |
-
----
 
 ## Requirements & Prerequisites
 
@@ -222,14 +190,7 @@ Configured in [`Properties/launchSettings.json`](Properties/launchSettings.json)
 
 ## Authentication & RBAC
 
-All endpoints under [`UhfController`](Controllers/UhfController.cs) require authentication and authorization:
-
-```csharp
-[ApiController]
-[Route("api/[controller]")]
-[Authorize(Roles = "rfid-client-service")]
-public class UhfController : ControllerBase
-```
+All endpoints under [`UHFController`](Controllers/UHFController.cs) require a valid bearer token and the `rfid-client-service` role.
 
 ### 1. Acquiring an IAM Access Token
 
@@ -247,7 +208,6 @@ grant_type=client_credentials&client_id={CLIENT_ID}&client_secret={CLIENT_SECRET
 - Tokens are validated with `ValidateIssuer`, `ValidateAudience`, `ValidateLifetime`, and `ValidateIssuerSigningKey`.
 - A 5-minute clock skew tolerance is configured.
 - The application automatically parses the Keycloak `realm_access.roles` JSON claim and assigns each role to the caller's `ClaimsIdentity` as `ClaimTypes.Role`.
-- The caller must possess the **`rfid-client-service`** role to access any `/api/uhf/*` endpoints.
 
 ### 3. Request Header
 
@@ -385,7 +345,7 @@ Reads a single EPC code from the currently positioned tag.
 #### Response (Error - 404)
 ```json
 {
-  "message": "Failed to Read EPC Code"
+  "message": "Tag read EPC code failed"
 }
 ```
 
@@ -393,12 +353,12 @@ Reads a single EPC code from the currently positioned tag.
 
 ### 4. Write Single EPC
 
-Writes a new 24-character hexadecimal EPC code to the RFID tag.
+Writes the provided 24-character EPC string to the RFID tag. The endpoint checks its length; provide hexadecimal content for the reader.
 
 - **URL**: `POST /api/uhf/write`
 - **Query Parameters**:
   - `connectionId` (`string`, required): Active connection ID.
-  - `epcCode` (`string`, required): Exactly 24-character hex string.
+  - `epcCode` (`string`, required): Exactly 24 characters. Supply a hexadecimal EPC value.
 
 #### Response (Success - 200 OK)
 ```json
@@ -412,7 +372,7 @@ Writes a new 24-character hexadecimal EPC code to the RFID tag.
 #### Response (Validation Error - 404)
 ```json
 {
-  "message": "EPC Code not valid. Length must be 24"
+  "message": "EPC code not valid. length must be 24 digit aplhanumeric"
 }
 ```
 
@@ -560,7 +520,7 @@ Handles warehouse inventory dispatch of a previously stocked-in item.
 
 ## Connection Management & Concurrency
 
-The API manages RFID reader connections in memory through [`RfidConnectionManager`](Managers/RfidConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RfidConnection>`):
+The API manages RFID reader connections in memory through [`RfidConnectionManager`](Managers/RFIDConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RfidConnection>`):
 
 1. **Per-Client Exclusivity**: A client identified by its remote IP can only have one active connection open at any given time (`IsClientConnected`).
 2. **Per-Device Exclusivity**: A physical RFID device identified by `ip:port` can only be held by a single connection session at a time (`IsDeviceInUse`).
@@ -571,26 +531,8 @@ The API manages RFID reader connections in memory through [`RfidConnectionManage
 
 ## HTTP Testing
 
-A ready-to-use HTTP request file is available in the repository root:
+A REST Client request file is available in the repository root:
 
-- [`RFIDAPI.http`](RFIDAPI.http): Contains pre-configured requests for obtaining IAM OAuth 2.0 access tokens and invoking every API endpoint with `Authorization: Bearer {{IAM_ACCESS_TOKEN}}`.
+- [`RFIDAPI.http`](RFIDAPI.http): Contains requests for obtaining an IAM token and calling the API. Review the OAuth, reader, and connection values and replace them with values for your environment before use.
 
-You can execute these requests directly in Visual Studio or Visual Studio Code with the **REST Client** extension.
-## Connection Management & Concurrency
-
-The API manages RFID reader connections in memory through [`RfidConnectionManager`](Managers/RfidConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RfidConnection>`):
-
-1. **Per-Client Exclusivity**: A client identified by its remote IP can only have one active connection open at any given time (`IsClientConnected`).
-2. **Per-Device Exclusivity**: A physical RFID device identified by `ip:port` can only be held by a single connection session at a time (`IsDeviceInUse`).
-3. **Session Lifecycle**: Each successful connection receives a unique GUID `connectionId`. All subsequent tag and workflow requests must supply this `connectionId`.
-4. **Cleanup**: Calling the `/api/uhf/disconnect` endpoint releases the hardware TCP socket and purges the connection session from memory.
-
----
-
-## HTTP Testing
-
-A ready-to-use HTTP request file is available in the repository root:
-
-- [`RFIDAPI.http`](RFIDAPI.http): Contains pre-configured requests for obtaining IAM OAuth 2.0 access tokens and invoking every API endpoint with `Authorization: Bearer {{IAM_ACCESS_TOKEN}}`.
-
-You can execute these requests directly in Visual Studio or Visual Studio Code with the **REST Client** extension.
+Run the requests in Visual Studio or Visual Studio Code with the **REST Client** extension.
