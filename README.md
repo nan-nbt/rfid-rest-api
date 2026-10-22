@@ -108,7 +108,7 @@ rfidapi_test/
 ├── RFIDAPI.http                   # REST Client file with IAM token and endpoint calls
 ├── UhfTagInfo.cs                  # Tag telemetry structure (RFIDAPI.Models)
 └── rfid-icon.ico                  # Application icon
-`
+```
 
 ### Namespace Architecture
 
