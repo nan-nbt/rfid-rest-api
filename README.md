@@ -76,39 +76,54 @@ RFIDAPI is an ASP.NET Core Web API built with .NET 9 (x86) for managing and cont
 
 ## Project Structure
 
-```text
+``text
 rfidapi_test/
 ├── Configuarations/
-│   └── AppDbContext.cs            # EF Core DbContext with SampleBarcodes DbSet
+│   └── AppDbContext.cs            # EF Core DbContext (RFIDAPI.Configurations)
 ├── Constants/
-│   └── ConnectionStatus.cs        # Connection status string constants
+│   └── ConnectionStatus.cs        # Connection status string constants (RFIDAPI.Constants)
 ├── Controllers/
-│   └── UHFController.cs           # Protected RFID Web API endpoints with RBAC
+│   └── UhfController.cs           # Protected RFID API endpoints with RBAC (RFIDAPI.Controllers)
 ├── Helpers/
-│   ├── DataConvert.cs             # Hex string and byte array conversion helpers
-│   ├── StringUtils.cs             # String utilities
-│   └── UHFAPI.cs                  # Native UHF reader P/Invoke & driver wrapper
+│   ├── DataConvert.cs             # Hex string / byte array helpers (RFIDAPI.Helpers)
+│   ├── StringUtils.cs             # String validation utilities (RFIDAPI.Helpers)
+│   └── UHFAPI.cs                  # Native UHF reader driver wrapper (RFIDAPI.Helpers)
 ├── libs/                          # Native x86 DLLs copied to output directory
 │   ├── UHFAPI.dll
 │   ├── UHFControl.dll
 │   ├── Newtonsoft.Json.dll
 │   └── ...
 ├── Managers/
-│   └── RFIDConnectionManager.cs   # Concurrent in-memory connection tracker
+│   └── RfidConnectionManager.cs   # Concurrent in-memory connection tracker (RFIDAPI.Managers)
 ├── Models/
-│   ├── RFIDConnection.cs          # Active connection model
-│   └── SampleBarcode.cs           # sample_barcode entity model
+│   ├── RfidConnection.cs          # Active connection session model (RFIDAPI.Models)
+│   └── SampleBarcode.cs           # sample_barcode entity model (RFIDAPI.Models)
 ├── Properties/
 │   └── launchSettings.json        # Launch profiles (http: 5083, https: 7121)
 ├── appsettings.json               # Default configuration template
 ├── appsettings.dev.json           # Development environment configuration
 ├── appsettings.example.json       # Example configuration template
-├── Program.cs                     # Application bootstrap, IAM JWT Bearer auth, DI
+├── Program.cs                     # Application bootstrap, IAM JWT Bearer auth, DI (RFIDAPI)
 ├── RFIDAPI.csproj                 # Project file (net9.0, x86, NuGet packages)
 ├── RFIDAPI.http                   # REST Client file with IAM token and endpoint calls
-├── UHFTAGInfo.cs                  # Tag telemetry structure (PC, EPC, TID, RSSI, etc.)
+├── UhfTagInfo.cs                  # Tag telemetry structure (RFIDAPI.Models)
 └── rfid-icon.ico                  # Application icon
-```
+`
+
+### Namespace Architecture
+
+The project follows a specific {Root}.{Layer} namespace architecture using modern C# file-scoped namespaces:
+
+| Namespace | Files | Description |
+|---|---|---|
+| RFIDAPI | [Program.cs](Program.cs) | Application entry point, host builder, middleware, and dependency injection setup. |
+| RFIDAPI.Configurations | [Configuarations/AppDbContext.cs](Configuarations/AppDbContext.cs) | Entity Framework Core context and database configuration. |
+| RFIDAPI.Constants | [Constants/ConnectionStatus.cs](Constants/ConnectionStatus.cs) | Constant values and status string definitions. |
+| RFIDAPI.Controllers | [Controllers/UhfController.cs](Controllers/UhfController.cs) | API controllers handling HTTP routing, parameters, and responses. |
+| RFIDAPI.Helpers | [Helpers/DataConvert.cs](Helpers/DataConvert.cs), [Helpers/StringUtils.cs](Helpers/StringUtils.cs), [Helpers/UHFAPI.cs](Helpers/UHFAPI.cs) | Utility methods, data format conversions, and low-level P/Invoke wrapper for the native UHF library. |
+| RFIDAPI.Managers | [Managers/RfidConnectionManager.cs](Managers/RfidConnectionManager.cs) | Stateful in-memory connection and device exclusivity manager. |
+| RFIDAPI.Models | [Models/RfidConnection.cs](Models/RfidConnection.cs), [Models/SampleBarcode.cs](Models/SampleBarcode.cs), [UhfTagInfo.cs](UhfTagInfo.cs) | Domain entities, database models, session state, and tag telemetry data structures. |
+| RFIDAPI.Services | [Services/UhfService.cs](Services/UhfService.cs) | Hardware communication service and business workflow execution logic. |
 
 ---
 
@@ -119,6 +134,36 @@ rfidapi_test/
 3. **PostgreSQL Database**: Accessible database instance hosting the `sample_barcode` table.
 4. **IAM / Keycloak Service**: An OAuth 2.0 / OIDC provider issuing JWT access tokens.
 5. **UHF RFID Reader**: Network-enabled UHF RFID reader reachable over TCP/IP.
+
+## Database Schema
+
+The API uses PostgreSQL table `sample_barcode`, mapped by [`SampleBarcode`](Models/SampleBarcode.cs) and exposed through [`AppDbContext.SampleBarcodes`](Configuarations/AppDbContext.cs). The repository does not contain a `.sql` schema script. The native RFID libraries handle reader communication and do not define the database schema, so the table and columns below are derived from the entity and the database operations in [`UhfService`](Services/UHFService.cs) and [`UhfController`](Controllers/UHFController.cs).
+
+| Column | PostgreSQL type | Required | Description |
+|---|---|---:|---|
+| `id` | `integer` | Yes | EF Core primary key (recognized by the `id` key convention). |
+| `barcode` | `text` | Yes | Production Scan looks up and updates a record by this value. |
+| `rfid_code` | `text` | Yes | Warehouse workflows look up a record by this value. It forms the first 20 characters of the 24-character EPC. |
+| `dem_mk` | `text` | Yes | Four-character EPC suffix. Stock-in sets it to `1111`; stock-out sets it to `0000`. |
+| `prod_mk` | `text` | Yes | Production status. Production Scan sets it to `Y`; warehouse operations reject records marked `N`. |
+| `inout_mk` | `text` | No | Warehouse status. Stock-in sets `A`; stock-out sets `B`. A missing or empty value is treated as not yet stocked in. |
+
+The code compares `barcode` and `rfid_code` to find a single record, so each should identify the intended record uniquely. The model does not configure database uniqueness, indexes, or maximum string lengths; add constraints and indexes to match your data and deployment requirements.
+
+Example PostgreSQL DDL for a new database:
+
+```sql
+CREATE TABLE sample_barcode (
+    id integer GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    barcode text NOT NULL,
+    rfid_code text NOT NULL,
+    dem_mk text NOT NULL,
+    prod_mk text NOT NULL,
+    inout_mk text NULL
+);
+```
+
+The SQL types and nullability above reflect the current C# model and PostgreSQL provider conventions. The example does not specify uniqueness, indexes, or maximum string lengths because these are not defined in the project model. If your deployment schema specifies them, retain those definitions.
 
 ---
 
@@ -177,13 +222,13 @@ Configured in [`Properties/launchSettings.json`](Properties/launchSettings.json)
 
 ## Authentication & RBAC
 
-All endpoints under [`UHFController`](Controllers/UHFController.cs) require authentication and authorization:
+All endpoints under [`UhfController`](Controllers/UhfController.cs) require authentication and authorization:
 
 ```csharp
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "rfid-client-service")]
-public class UHFController : ControllerBase
+public class UhfController : ControllerBase
 ```
 
 ### 1. Acquiring an IAM Access Token
@@ -515,7 +560,7 @@ Handles warehouse inventory dispatch of a previously stocked-in item.
 
 ## Connection Management & Concurrency
 
-The API manages RFID reader connections in memory through [`RFIDConnectionManager`](Managers/RFIDConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RFIDConnection>`):
+The API manages RFID reader connections in memory through [`RfidConnectionManager`](Managers/RfidConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RfidConnection>`):
 
 1. **Per-Client Exclusivity**: A client identified by its remote IP can only have one active connection open at any given time (`IsClientConnected`).
 2. **Per-Device Exclusivity**: A physical RFID device identified by `ip:port` can only be held by a single connection session at a time (`IsDeviceInUse`).
@@ -533,7 +578,7 @@ A ready-to-use HTTP request file is available in the repository root:
 You can execute these requests directly in Visual Studio or Visual Studio Code with the **REST Client** extension.
 ## Connection Management & Concurrency
 
-The API manages RFID reader connections in memory through [`RFIDConnectionManager`](Managers/RFIDConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RFIDConnection>`):
+The API manages RFID reader connections in memory through [`RfidConnectionManager`](Managers/RfidConnectionManager.cs) using thread-safe collections (`ConcurrentDictionary<string, RfidConnection>`):
 
 1. **Per-Client Exclusivity**: A client identified by its remote IP can only have one active connection open at any given time (`IsClientConnected`).
 2. **Per-Device Exclusivity**: A physical RFID device identified by `ip:port` can only be held by a single connection session at a time (`IsDeviceInUse`).

@@ -2,102 +2,114 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
+using RFIDAPI.Configurations;
+using RFIDAPI.Managers;
 
-var builder = WebApplication.CreateBuilder(args);
+namespace RFIDAPI;
 
-/**
- * IAM services
- * @function {AddAuthentication, AddJwtBearer}
- */
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+public static class Program
+{
+    public static void Main(string[] args)
     {
-        options.Authority = builder.Configuration["IamConfig:Authority"];
-        options.Audience = builder.Configuration["IamConfig:Audience"];
+        var builder = WebApplication.CreateBuilder(args);
 
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-
-            ClockSkew = TimeSpan.FromMinutes(5)
-        };
-
-        options.Events = new JwtBearerEvents
-        {
-            OnTokenValidated = context =>
+        /**
+         * IAM services
+         * @function {AddAuthentication, AddJwtBearer}
+         */
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
             {
-                var realmAccessClaim = context.Principal?.FindFirst("realm_access");
-                if (realmAccessClaim != null)
-                {
-                    using var jsonDoc = System.Text.Json.JsonDocument.Parse(realmAccessClaim.Value);
-                    if (jsonDoc.RootElement.TryGetProperty("roles", out var rolesElement))
-                    {
-                        var identity = context.Principal.Identity as ClaimsIdentity;
+                options.Authority = builder.Configuration["IamConfig:Authority"];
+                options.Audience = builder.Configuration["IamConfig:Audience"];
 
-                        if (identity != null)
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+
+                    ClockSkew = TimeSpan.FromMinutes(5)
+                };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = context =>
+                    {
+                        var realmAccessClaim = context.Principal?.FindFirst("realm_access");
+                        if (realmAccessClaim != null)
                         {
-                            foreach (var role in rolesElement.EnumerateArray())
+                            using var jsonDoc = System.Text.Json.JsonDocument.Parse(realmAccessClaim.Value);
+                            if (jsonDoc.RootElement.TryGetProperty("roles", out var rolesElement))
                             {
-                                identity.AddClaim(new Claim(ClaimTypes.Role, role.GetString()));
+                                var identity = context.Principal?.Identity as ClaimsIdentity;
+
+                                if (identity != null)
+                                {
+                                    foreach (var role in rolesElement.EnumerateArray())
+                                    {
+                                        if (role.GetString() is { } roleName)
+                                        {
+                                            identity.AddClaim(new Claim(ClaimTypes.Role, roleName));
+                                        }
+                                    }
+                                }
                             }
                         }
+                        return Task.CompletedTask;
                     }
-                }
-                return Task.CompletedTask;
-            }
-        };
-    });
+                };
+            });
 
-/**
- * Database connection service
- * @function {AddDbContextFactory}
- */
-builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("PostgresConnection")));
+        /**
+         * Database connection service
+         * @function {AddDbContextFactory}
+         */
+        builder.Services.AddDbContextFactory<AppDbContext>(options =>
+            options.UseNpgsql(
+                builder.Configuration.GetConnectionString("PostgresConnection")));
 
-/**
- * Controllers service👇
- * @function {AddControllers}
- */
-builder.Services.AddControllers();
+        /**
+         * Controllers service👇
+         * @function {AddControllers}
+         */
+        builder.Services.AddControllers();
 
-/**
- * Singleton Service
- * @function {AddSingleton}
- */
-builder.Services.AddSingleton<RFIDConnectionManager>();
+        /**
+         * Singleton Service
+         * @function {AddSingleton}
+         */
+        builder.Services.AddSingleton<RfidConnectionManager>();
 
-/**
- * Optional: Enable OpenAPI service
- * @function {AddOpenApi}
- */
-builder.Services.AddOpenApi();
+        /**
+         * Optional: Enable OpenAPI service
+         * @function {AddOpenApi}
+         */
+        builder.Services.AddOpenApi();
 
-/**
- * Build application
- * @function {Build}
- * @includes {MapOpenApi, UseHttpsRedirection, UseAuthentication, UseAuthorization, MapControllers, Run}
- * @return {WebApplication}
- */
-var app = builder.Build();
+        /**
+         * Build application
+         * @function {Build}
+         * @includes {MapOpenApi, UseHttpsRedirection, UseAuthentication, UseAuthorization, MapControllers, Run}
+         * @return {WebApplication}
+         */
+        var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapOpenApi();
+        }
+
+        // Enable HTTPS
+        app.UseHttpsRedirection();
+
+        // Enable Authentication and Authorization Middleware
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapControllers();
+
+        app.Run();
+    }
 }
-
-// Enable HTTPS
-app.UseHttpsRedirection();
-
-// Enable Authentication and Authorization Middleware
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
-
