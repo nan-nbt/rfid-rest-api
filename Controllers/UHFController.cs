@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Collections;
 
 /**
  * UHFController
@@ -12,7 +11,7 @@ using System.Collections;
  */
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "default-roles-service")]
+[Authorize(Roles = "rfid-client-service")]
 public class UHFController : ControllerBase
 {
     private readonly IDbContextFactory<AppDbContext> _factory;
