@@ -1,11 +1,12 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
 /**
- * Authentication services
+ * IAM services
  * @function {AddAuthentication, AddJwtBearer}
  */
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -22,6 +23,31 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
 
             ClockSkew = TimeSpan.FromMinutes(5)
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var realmAccessClaim = context.Principal?.FindFirst("realm_access");
+                if (realmAccessClaim != null)
+                {
+                    using var jsonDoc = System.Text.Json.JsonDocument.Parse(realmAccessClaim.Value);
+                    if (jsonDoc.RootElement.TryGetProperty("roles", out var rolesElement))
+                    {
+                        var identity = context.Principal.Identity as ClaimsIdentity;
+
+                        if (identity != null)
+                        {
+                            foreach (var role in rolesElement.EnumerateArray())
+                            {
+                                identity.AddClaim(new Claim(ClaimTypes.Role, role.GetString()));
+                            }
+                        }
+                    }
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 

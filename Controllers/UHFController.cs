@@ -3,16 +3,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections;
 
+/**
+ * UHFController
+ * RBAC (Role Based Access Control) Integration
+ * @required {Authorization, Client Custom Role}
+ * - Authorization: Bearer - OAuth2.0
+ * - Client Custom Role: rfid-client-service
+ */
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Roles = "default-roles-service")]
 public class UHFController : ControllerBase
 {
     private readonly IDbContextFactory<AppDbContext> _factory;
     private readonly RFIDConnectionManager _connectionManager;
 
-    /*
+    /**
      * Constructor
+     * @param {IDbContextFactory<AppDbContext> factory, RFIDConnectionManager connectionManager}
      */
     public UHFController(IDbContextFactory<AppDbContext> factory, RFIDConnectionManager connectionManager)
     {
@@ -199,7 +207,7 @@ public class UHFController : ControllerBase
         });
     }
 
-    /*
+    /**
      * RFID custom method
      * @function {ProductionScan, WarehouseInOut}
      */
