@@ -17,7 +17,7 @@ namespace RFIDAPI.Controllers;
  * - Client Custom Role: rfid-client-service
  */
 [ApiController]
-[Route("api/UHF")]
+[Route("api/uhf")]
 [Authorize(Roles = "rfid-client-service")]
 public class UhfController : ControllerBase
 {
@@ -213,10 +213,66 @@ public class UhfController : ControllerBase
         });
     }
 
+    [HttpGet("start-read")]
+    public IActionResult StartRead([FromQuery] string connectionId)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+        
+        if (connection == null)
+        {
+            return NotFound(new
+            {
+                message = ConnectionStatus.CONNECTION_NOT_FOUND
+            });
+        }
+
+        var result = connection.Service.StartReadInventory();
+
+        return new JsonResult(new
+        {
+            result,
+            status = result ? Common.START_READ_TAG : Common.START_READ_FAILED
+        });
+    }
+
+    [HttpGet("stop-read")]
+    public IActionResult StopRead([FromQuery] string connectionId)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+
+        if (connection == null)
+        {
+            return NotFound(new
+            {
+                message = ConnectionStatus.CONNECTION_NOT_FOUND
+            });
+        }
+
+        var result = connection.Service.StopReadInventory();
+
+        return new JsonResult(new
+        {
+            result,
+            status = result ? Common.STOP_READ_TAG : Common.STOP_READ_FAILED
+        });
+    }
+
     /**
      * RFID custom method
      * @function {ProductionScan, WarehouseInOut}
      */
+    [HttpGet("sample-barcode")]
+    public async Task<IActionResult> GetSampleBarcodes()
+    {
+        await using var db = await _factory.CreateDbContextAsync();
+        var rows = await db.SampleBarcodes
+            .AsNoTracking()
+            .OrderBy(x => x.id)
+            .ToListAsync();
+
+        return new JsonResult(rows);
+    }
+
     [HttpPost("production-scan")]
     public async Task<IActionResult> ProductionScan([FromQuery] string connectionId, [FromQuery] string barcode)
     {
@@ -531,50 +587,6 @@ public class UhfController : ControllerBase
         {
             result,
             status = Common.SUCCESS
-        });
-    }
-
-    [HttpGet("start-read")]
-    public IActionResult StartRead([FromQuery] string connectionId)
-    {
-        var connection = _connectionManager.GetConnection(connectionId);
-        
-        if (connection == null)
-        {
-            return NotFound(new
-            {
-                message = ConnectionStatus.CONNECTION_NOT_FOUND
-            });
-        }
-
-        var result = connection.Service.StartReadInventory();
-
-        return new JsonResult(new
-        {
-            result,
-            status = result ? Common.START_READ_TAG : Common.START_READ_FAILED
-        });
-    }
-
-    [HttpGet("stop-read")]
-    public IActionResult StopRead([FromQuery] string connectionId)
-    {
-        var connection = _connectionManager.GetConnection(connectionId);
-
-        if (connection == null)
-        {
-            return NotFound(new
-            {
-                message = ConnectionStatus.CONNECTION_NOT_FOUND
-            });
-        }
-
-        var result = connection.Service.StopReadInventory();
-
-        return new JsonResult(new
-        {
-            result,
-            status = result ? Common.STOP_READ_TAG : Common.STOP_READ_FAILED
         });
     }
 }
