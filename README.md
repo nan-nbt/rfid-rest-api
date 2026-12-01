@@ -94,7 +94,7 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
 
 ```text
 rfidapi/
-├── Configuarations/             # Entity Framework Core DbContext and PostgreSQL persistence configuration
+├── Configurations/             # Entity Framework Core DbContext and PostgreSQL persistence configuration
 ├── Constants/                   # Centralized response message constants (Common.cs, ConnectionStatus.cs)
 ├── Controllers/                 # Secured RFID and sample barcode API endpoints
 ├── Helpers/                     # Data conversion, string utilities (FormatEpcWithSpaces), HTTP status helper, and native UHF API wrapper
@@ -138,7 +138,7 @@ rfidapi/
 
 ## Database Schema
 
-The API uses PostgreSQL table `sample_barcode`, mapped by [`SampleBarcode`](Models/SampleBarcode.cs) and exposed through [`AppDbContext.SampleBarcodes`](Configuarations/AppDbContext.cs). The repository does not contain a `.sql` schema script or EF Core migrations. The table and columns below are derived from the entity and the database operations in [`UhfService`](Services/UHFService.cs) and [`UhfController`](Controllers/UHFController.cs).
+The API uses PostgreSQL table `sample_barcode`, mapped by [`SampleBarcode`](Models/SampleBarcode.cs) and exposed through [`AppDbContext.SampleBarcodes`](Configurations/AppDbContext.cs). The repository does not contain a `.sql` schema script or EF Core migrations. The table and columns below are derived from the entity and the database operations in [`UhfService`](Services/UHFService.cs) and [`UhfController`](Controllers/UHFController.cs).
 
 | Column | PostgreSQL type | Required | Description |
 |---|---|---:|---|
