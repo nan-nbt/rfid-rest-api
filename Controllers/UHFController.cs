@@ -52,7 +52,7 @@ public class UhfController : ControllerBase
 
     /**
      * RFID main method
-     * @function {connect, disconnect, read, write, start-read, stop-read}
+     * @function {connect, disconnect, set-power, inventory, write, mask, unmask, designate}
      */
     [HttpGet("connect")]
     public IActionResult Connect([FromQuery] string ip, [FromQuery] uint port)
@@ -136,8 +136,8 @@ public class UhfController : ControllerBase
         });
     }
 
-    [HttpGet("read")]
-    public async Task<IActionResult> Read([FromQuery] string connectionId)
+    [HttpPost("set-power")]
+    public IActionResult SetPower([FromQuery] string connectionId, [FromQuery] int power, [FromQuery] bool save = false)
     {
         var connection = _connectionManager.GetConnection(connectionId);
 
@@ -146,20 +146,36 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        var epcCode = await UhfService.ReadSingleEPC();
-
-        if (string.IsNullOrWhiteSpace(epcCode))
+        if (power is < byte.MinValue or > byte.MaxValue)
         {
-            return ErrorResponse(StatusCodes.Status404NotFound, Common.TAG_READ_FAILED);
+            return ErrorResponse(StatusCodes.Status400BadRequest, "Power must be between 0 and 255.");
         }
 
-        var formattedEpc = StringUtils.FormatEpcWithSpaces(epcCode);
-
-        return OkResponse(new TagOperationData
+        if (!connection.Service.SetPower((byte)power, save))
         {
-            EpcCode = formattedEpc,
-            Message = "Tag read successful"
-        });
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set reader power.");
+        }
+
+        return OkResponse(new MessageData { Message = "Reader power updated" });
+    }
+
+    [HttpGet("inventory")]
+    public async Task<IActionResult> Inventory([FromQuery] string connectionId)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+
+        if (connection == null)
+        {
+            return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
+        }
+
+        var tags = await connection.Service.Inventory();
+        if (tags is null)
+        {
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to start inventory scan.");
+        }
+
+        return OkResponse(tags);
     }
 
     [HttpPost("write")]
@@ -179,7 +195,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status400BadRequest, Common.EPC_NOT_VALID);
         }
 
-        var result = await UhfService.WriteSingleEPC(normalizedEpc);
+        var result = await connection.Service.WriteEpcWithActiveMask(normalizedEpc);
 
         if (!result)
         {
@@ -195,8 +211,12 @@ public class UhfController : ControllerBase
         });
     }
 
-    [HttpGet("start-read")]
-    public IActionResult StartRead([FromQuery] string connectionId)
+    [HttpPost("mask")]
+    public IActionResult Mask(
+        [FromQuery] string connectionId,
+        [FromQuery] int bank,
+        [FromQuery] int startAddress,
+        [FromQuery] string data)
     {
         var connection = _connectionManager.GetConnection(connectionId);
 
@@ -205,21 +225,23 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        var result = connection.Service.StartReadInventory();
-
-        if (!result)
+        var maskData = DataConvert.HexStringToByteArray(data);
+        if (bank is < 1 or > 3 || startAddress < 0 || startAddress > int.MaxValue / 8 ||
+            maskData.Length == 0 || maskData.Length > int.MaxValue / 8)
         {
-            return ErrorResponse(StatusCodes.Status502BadGateway, Common.START_READ_FAILED);
+            return ErrorResponse(StatusCodes.Status400BadRequest, "Bank must be 1 (EPC), 2 (TID), or 3 (USER); startAddress must be non-negative and the byte offset and data length must convert to bit counts; data must be valid hex.");
         }
 
-        return OkResponse(new MessageData
+        if (!connection.Service.SetMask((byte)bank, startAddress, maskData))
         {
-            Message = Common.START_READ_TAG
-        });
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set tag mask.");
+        }
+
+        return OkResponse(new MessageData { Message = "Tag mask set" });
     }
 
-    [HttpGet("stop-read")]
-    public IActionResult StopRead([FromQuery] string connectionId)
+    [HttpPost("unmask")]
+    public IActionResult Unmask([FromQuery] string connectionId, [FromQuery] int bank = 1)
     {
         var connection = _connectionManager.GetConnection(connectionId);
 
@@ -228,17 +250,41 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        var result = connection.Service.StopReadInventory();
-
-        if (!result)
+        if (bank is < 1 or > 3)
         {
-            return ErrorResponse(StatusCodes.Status502BadGateway, Common.STOP_READ_FAILED);
+            return ErrorResponse(StatusCodes.Status400BadRequest, "Bank must be 1 (EPC), 2 (TID), or 3 (USER).");
         }
 
-        return OkResponse(new MessageData
+        if (!connection.Service.Unmask((byte)bank))
         {
-            Message = Common.STOP_READ_TAG
-        });
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to clear tag mask.");
+        }
+
+        return OkResponse(new MessageData { Message = "Tag mask cleared" });
+    }
+
+    [HttpPost("designate")]
+    public IActionResult Designate([FromQuery] string connectionId, [FromQuery] string epcCode)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+
+        if (connection == null)
+        {
+            return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
+        }
+
+        var normalizedEpc = epcCode.Replace(" ", string.Empty, StringComparison.Ordinal);
+        if (normalizedEpc.Length != 24 || !StringUtils.IsHexNumber(normalizedEpc))
+        {
+            return ErrorResponse(StatusCodes.Status400BadRequest, Common.EPC_NOT_VALID);
+        }
+
+        if (!connection.Service.Designate(normalizedEpc))
+        {
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to designate EPC tag.");
+        }
+
+        return OkResponse(new MessageData { Message = "EPC tag designated" });
     }
 
     /**
@@ -423,8 +469,6 @@ public class UhfController : ControllerBase
 
         if (string.IsNullOrEmpty(sampleBarcode.inout_mk))
         {
-            connection.Service.StopReadInventory();
-
             var formattedEpc = StringUtils.FormatEpcWithSpaces(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
             return ErrorResponse(StatusCodes.Status404NotFound, $"{formattedEpc} {Common.TAG_NOT_IN_WAREHOUSE}");
         }

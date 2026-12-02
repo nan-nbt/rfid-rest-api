@@ -19,13 +19,15 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
 - [API Endpoints](#api-endpoints)
   - [Connect](#1-connect-to-rfid-device)
   - [Disconnect](#2-disconnect)
-  - [Read Single EPC](#3-read-single-epc)
-  - [Write Single EPC](#4-write-single-epc)
-  - [Start Inventory Reading](#5-start-inventory-reading)
-  - [Stop Inventory Reading](#6-stop-inventory-reading)
-  - [Production Scan](#7-production-scan)
-  - [Warehouse Stock In](#8-warehouse-stock-in)
-  - [Warehouse Stock Out](#9-warehouse-stock-out)
+  - [Set Reader Power](#3-set-reader-power)
+  - [Inventory Tags](#4-inventory-tags)
+  - [Write Single EPC](#5-write-single-epc)
+  - [Set Tag Mask](#6-set-tag-mask)
+  - [Clear Tag Mask](#7-clear-tag-mask)
+  - [Designate EPC Tag](#8-designate-epc-tag)
+  - [Production Scan](#9-production-scan)
+  - [Warehouse Stock In](#10-warehouse-stock-in)
+  - [Warehouse Stock Out](#11-warehouse-stock-out)
 - [Database Management Methods](#database-management-methods)
 - [Connection Management & Concurrency](#connection-management--concurrency)
 
@@ -39,9 +41,9 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
   - In-memory connection tracking that checks for an existing connection by client IP and reader address (`ip:port`).
   - Active session tracking using unique GUID connection IDs.
 - **RFID Tag Operations**:
-  - Read a single EPC tag from the reader buffer. EPC codes are always returned space-formatted (e.g. `00 92 00 00 00 00 00 00 00 00 AC B7`).
+  - Inventory returns EPC, TID, RSSI, antenna, and user memory data when available. EPC values are returned as hexadecimal data.
   - Write a 24-character hex EPC code to a tag.
-  - Start and stop continuous inventory reading.
+  - Run bounded inventory scans and apply per-connection API-side tag filters or EPC designations.
 - **Manufacturing & Warehouse Workflows**:
   - **Production Scan**: Requires the initial blank tag EPC (`000000000000000000000000`), finds a database record by barcode, writes `rfid_code + dem_mk`, and sets `prod_mk` to `Y`.
   - **Warehouse Stock-In**: Finds a database record by the tag's 20-character RFID code, writes the `1111` suffix, and sets `dem_mk` to `1111` and `inout_mk` to `A`.
@@ -94,7 +96,7 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
 
 ```text
 rfidapi/
-├── Configuarations/             # Entity Framework Core DbContext and PostgreSQL persistence configuration
+├── Configurations/             # Entity Framework Core DbContext and PostgreSQL persistence configuration
 ├── Constants/                   # Centralized response message constants (Common.cs, ConnectionStatus.cs)
 ├── Controllers/                 # Secured RFID and sample barcode API endpoints
 ├── Helpers/                     # Data conversion, string utilities (FormatEpcWithSpaces), HTTP status helper, and native UHF API wrapper
@@ -138,7 +140,7 @@ rfidapi/
 
 ## Database Schema
 
-The API uses PostgreSQL table `sample_barcode`, mapped by [`SampleBarcode`](Models/SampleBarcode.cs) and exposed through [`AppDbContext.SampleBarcodes`](Configuarations/AppDbContext.cs). The repository does not contain a `.sql` schema script or EF Core migrations. The table and columns below are derived from the entity and the database operations in [`UhfService`](Services/UHFService.cs) and [`UhfController`](Controllers/UHFController.cs).
+The API uses PostgreSQL table `sample_barcode`, mapped by [`SampleBarcode`](Models/SampleBarcode.cs) and exposed through [`AppDbContext.SampleBarcodes`](Configurations/AppDbContext.cs). The repository does not contain a `.sql` schema script or EF Core migrations. The table and columns below are derived from the entity and the database operations in [`UhfService`](Services/UHFService.cs) and [`UhfController`](Controllers/UHFController.cs).
 
 | Column | PostgreSQL type | Required | Description |
 |---|---|---:|---|
@@ -479,46 +481,50 @@ Disconnects the active RFID reader connection and removes it from the connection
 
 ---
 
-### 3. Read Single EPC
+### 3. Set Reader Power
 
-Reads a single EPC code from the currently positioned tag.
+Sets the reader RF power. Power is passed to the native reader API as a byte; valid values depend on the reader model. Set `save=true` to persist it across power cycles.
 
-- **URL**: `GET /api/uhf/read`
+- **URL**: `POST /api/uhf/set-power`
+- **Query Parameters**: `connectionId` (required), `power` (0-255), `save` (optional, defaults to `false`).
+
+---
+
+### 4. Inventory Tags
+
+Runs a 500 ms inventory scan, stops the reader, and returns unique tag records found during that interval. Records are unique by the EPC+TID pair, so tags with the same EPC but different TIDs are returned separately. When a mask is active, the API scans normally and filters the returned records afterward. An empty `data` array can mean that no tags were detected or that no detected tags matched the active mask.
+
+- **URL**: `GET /api/uhf/inventory`
 - **Query Parameters**:
   - `connectionId` (`string`, required): Active connection ID.
 
-#### Response (Success — 200 OK)
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "OK",
-  "timestamp": "2026-11-06T02:02:54.2332455+00:00",
-  "data": {
-    "epc_code": "00 00 00 00 00 00 00 00 00 00 00 00",
-    "message": "Tag read successful"
-  }
-}
-```
+Each inventory tag object serializes properties in this order: `tid`, `epc`, `ant`, `rssi`, `pc`, `user`, `sensor`. `user` is populated when user bytes are included in the reader response; `pc` and `sensor` can be empty when the reader API does not provide them.
 
-#### Response (No tag detected — 404 Not Found)
+#### Response example
+
 ```json
 {
-  "success": false,
-  "status_code": 404,
-  "message": "NOT FOUND",
-  "timestamp": "2026-11-06T02:03:31.1824965+00:00",
-  "error": {
-    "message": "The connection_id 523ac0ec-914b-4677-b85e-19e6d8a1e697 not found."
-  }
+  "data": [
+    {
+      "tid": "E28068942000502D4F99C4F6",
+      "epc": "0092000000000000AAC50000",
+      "ant": "1",
+      "rssi": "-31.7",
+      "pc": "",
+      "user": "",
+      "sensor": ""
+    }
+  ]
 }
 ```
 
 ---
 
-### 4. Write Single EPC
+### 5. Write Single EPC
 
 Writes the provided 24-character hex EPC string to the RFID tag.
+
+The API sends one native write command without an inventory scan. If this connection has an active mask or designation, that selector is passed to the reader so nonmatching tags cannot be written. A mask can match multiple tags, while a single write command targets a tag selected by the reader; use a full EPC or unique TID value to narrow the selection. Without an active selector, the reader uses its native unfiltered write behavior.
 
 - **URL**: `POST /api/uhf/write`
 - **Query Parameters**:
@@ -567,82 +573,46 @@ Writes the provided 24-character hex EPC string to the RFID tag.
 
 ---
 
-### 5. Start Inventory Reading
+### 6. Set Tag Mask
 
-Begins continuous inventory scanning on the reader.
+Sets an API-side inventory match using a memory bank (`1` EPC, `2` TID, `3` USER), byte start address, and hexadecimal data. The scan runs without a native reader filter; after the scan, the API keeps only records whose selected bank contains the exact specified bytes at that offset. A shorter data value acts as a prefix match. The setting replaces the previous mask or designation for this connection and is not persisted to the reader.
 
-- **URL**: `GET /api/uhf/start-read`
-- **Query Parameters**:
-  - `connectionId` (`string`, required): Active connection ID.
+- **URL**: `POST /api/uhf/mask`
+- **Query Parameters**: `connectionId`, `bank`, `startAddress`, and `data`.
 
-> [!NOTE]
-> Re-entrancy is prevented in `UhfService`. If inventory is already running, the service returns `false` and the endpoint responds with `502 Bad Gateway`.
+#### Memory banks and byte offsets
 
-#### Response (Success — 200 OK)
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "OK",
-  "timestamp": "2026-11-06T02:08:39.2758801+00:00",
-  "data": {
-    "message": "Start read inventory"
-  }
-}
-```
+| `bank` | Memory bank | Start address guidance |
+|---:|---|---|
+| `1` | EPC | Bytes 0-1 are CRC, bytes 2-3 are PC, and EPC begins at byte 4. Use `startAddress=4` to compare from the first EPC byte. |
+| `2` | TID | TID begins at byte 0. |
+| `3` | USER | User memory begins at byte 0. |
 
-#### Response (Already scanning — 502 Bad Gateway)
-```json
-{
-  "success": false,
-  "status_code": 502,
-  "message": "BAD GATEWAY",
-  "timestamp": "2026-11-06T02:11:20.2001607+00:00",
-  "error": {
-    "message": "The device status on start read inventory. Please stop it first."
-  }
-}
-```
+The `data` query value is hexadecimal bytes without separators. For example, `data=0092` with `bank=1&startAddress=4` matches EPC values beginning with `0092`. The complete EPC `0092000000000000AAC50000` is 12 bytes; using all 12 bytes matches that exact EPC.
 
----
+Example: `POST /api/uhf/mask?connectionId={id}&bank=1&startAddress=4&data=0092000000000000AAC50000`
 
-### 6. Stop Inventory Reading
+Masks apply to this connection's inventory results and constrain the `/write` endpoint by passing the mask to the reader as a native write selector. They do not write to tag memory or persist a setting on the reader. A mask may match multiple tags; use a complete value or a unique TID selector to narrow the target.
 
-Stops active inventory scanning on the reader.
+### 7. Clear Tag Mask
 
-- **URL**: `GET /api/uhf/stop-read`
-- **Query Parameters**:
-  - `connectionId` (`string`, required): Active connection ID.
+Clears this connection's API-side inventory filter for the selected memory bank (`1` EPC by default). Use the same bank used to set the mask. After clearing it, inventory returns all detected tags again.
 
-#### Response (Success — 200 OK)
-```json
-{
-  "success": true,
-  "status_code": 200,
-  "message": "OK",
-  "timestamp": "2026-11-06T02:08:39.2758801+00:00",
-  "data": {
-    "message": "Stop read inventory"
-  }
-}
-```
+- **URL**: `POST /api/uhf/unmask`
+- **Query Parameters**: `connectionId` and optional `bank` (defaults to `1`).
 
-#### Response (Not scanning — 502 Bad Gateway)
-```json
-{
-  "success": false,
-  "status_code": 502,
-  "message": "BAD GATEWAY",
-  "timestamp": "2026-11-06T02:14:48.9396408+00:00",
-  "error": {
-    "message": "Failed to stop read inventory."
-  }
-}
-```
+Example: `POST /api/uhf/unmask?connectionId={id}&bank=1`
 
----
+### 8. Designate EPC Tag
 
-### 7. Production Scan
+Convenience operation equivalent to setting a complete EPC match at bank `1`, byte address `4`. It designates that tag in inventory results, constrains `/write` to tags with that EPC, and replaces the previous mask or designation.
+
+- **URL**: `POST /api/uhf/designate`
+- **Query Parameters**: `connectionId` and `epcCode`.
+
+Example: `POST /api/uhf/designate?connectionId={id}&epcCode=0092000000000000AAC50000`
+
+### 9. Production Scan
 
 Processes an initial manufacturing tag scan and associates it with a database barcode record.
 
@@ -719,7 +689,7 @@ Processes an initial manufacturing tag scan and associates it with a database ba
 
 ---
 
-### 8. Warehouse Stock In
+### 10. Warehouse Stock In
 
 Handles warehouse inventory receipt of a production-scanned item.
 
@@ -769,7 +739,7 @@ Handles warehouse inventory receipt of a production-scanned item.
 
 ---
 
-### 9. Warehouse Stock Out
+### 11. Warehouse Stock Out
 
 Handles warehouse inventory dispatch of a previously stocked-in item.
 
@@ -859,7 +829,7 @@ The API tracks RFID reader connections in process memory through [`RfidConnectio
 1. **Client Check**: `Connect` checks the remote client IP and declines a new connection when that IP already has a tracked session.
 2. **Device Check**: `Connect` checks the reader `ip:port` and declines a new connection when that reader is already tracked.
 3. **Session Lifecycle**: Each successful connection receives a unique GUID `connection_id`. All subsequent tag and workflow requests must supply this `connection_id` via the `connectionId` query parameter.
-4. **Inventory Guard**: `UhfService` tracks inventory state via `IsInventory`. Calling `start-read` while already scanning returns `502 Bad Gateway`; `stop-read` while not scanning also returns `502 Bad Gateway`.
+4. **Inventory Lifecycle**: Inventory requests run a bounded scan and stop the reader before returning.
 5. **Cleanup**: Calling `/api/uhf/disconnect` releases the hardware TCP socket and removes the connection session from memory. Sessions are not persisted and are lost when the process stops.
 
 The client and device checks happen before the new session is added and are not a distributed or atomic lock. Simultaneous connection attempts or multiple application instances can therefore bypass the checks.

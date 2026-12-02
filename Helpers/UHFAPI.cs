@@ -16,6 +16,15 @@ public static class UhfApi
     private static extern int UHFInventory();
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int UHFSetPower(byte saveflag, byte uPower);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int UHFSetFilter(byte saveflag, byte bank, int startaddr, int datalen, byte[] databuf);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int UHFSetEPCTIDUSERMode(byte saveflag, byte memory, byte address, byte length);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int UHFStopGet();
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
@@ -55,6 +64,22 @@ public static class UhfApi
             return true;
         else
             return false;
+    }
+
+    public static bool SetPower(byte power, bool save = false)
+    {
+        return UHFSetPower(save ? (byte)1 : (byte)0, power) == 0;
+    }
+
+    public static bool ClearFilter(byte bank)
+    {
+        return UHFSetFilter(0, bank, 0, 0, []) == 0;
+    }
+
+    public static bool EnableEpcTidInventory()
+    {
+        // memory 0x01 enables EPC + TID; saveflag 0 keeps this as a runtime setting.
+        return UHFSetEPCTIDUSERMode(0, 0x01, 0, 0) == 0;
     }
 
     public static bool StopInventory()

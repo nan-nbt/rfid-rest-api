@@ -223,7 +223,8 @@
       font-weight: 650
     }
 
-    input {
+    input,
+    select {
       border: 1px solid var(--line);
       border-radius: 9px;
       background: #0f1b23;
@@ -233,9 +234,61 @@
       outline: none
     }
 
-    input:focus {
+    input:focus,
+    select:focus {
       border-color: var(--mint);
       box-shadow: 0 0 0 3px #8ce0bc20
+    }
+
+    input[readonly] {
+      color: var(--muted);
+      cursor: not-allowed
+    }
+
+    .switch-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 41px
+    }
+
+    .switch-toggle {
+      appearance: none;
+      position: relative;
+      width: 44px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #263941;
+      cursor: pointer;
+      transition: background .15s ease
+    }
+
+    .switch-toggle:before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #d5e1dd;
+      transition: transform .15s ease
+    }
+
+    .switch-toggle:checked {
+      background: var(--mint)
+    }
+
+    .switch-toggle:checked:before {
+      transform: translateX(20px);
+      background: #12251f
+    }
+
+    .switch-state {
+      color: var(--muted);
+      font-size: .82rem
     }
 
     .hint {
@@ -318,6 +371,18 @@
       font-size: .88rem;
       color: var(--muted);
       margin: 12px 0
+    }
+
+    .ep-help {
+      margin: 10px 0 14px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.55
+    }
+
+    .ep-help li+li {
+      margin-top: 5px
     }
 
     .ep-inputs {
@@ -787,6 +852,18 @@
             <li>Disconnect when you are finished. Reader sessions are stored in this server instance's memory.</li>
           </ul><span class="pill">Windows x86 reader libraries</span> <span class="pill">PostgreSQL workflows</span>
         </section>
+        <section class="card notes">
+          <h3>Reader Operation Details</h3>
+          <ul>
+            <li><strong>Connection:</strong> Use the <code class="code-highlight">connectionId</code> returned by Connect for reader operations. Disconnect when finished.</li>
+            <li><strong>Inventory:</strong> Scans for 500 ms. Records are unique by EPC and TID; an active mask filters the returned records.</li>
+            <li><strong>Write:</strong> Sends one EPC write command. With a mask or designation active, the reader uses it to select matching tags. Without a selector, the reader uses its default write behavior. A complete EPC or unique TID mask narrows the target.</li>
+            <li><strong>Mask banks:</strong> Bank 1 is EPC, bank 2 is TID, and bank 3 is USER. The match data is hexadecimal; shorter values match a prefix.</li>
+            <li><strong>Start address:</strong> Measured in bytes and set automatically by the Memory Bank selection: EPC uses address 4; TID and USER use address 0.</li>
+            <li><strong>Mask and Designate:</strong> Either replaces the current selector. Designate selects a complete 24-character EPC. Unmask clears the selector for the same bank.</li>
+            <li><strong>Power:</strong> Set RF power from 0 to 30 dBm. Turn on Persist Setting to save it on the reader.</li>
+          </ul>
+        </section>
         <section class="card" id="contact">
           <h2>Contact Information</h2>
           <div class="contact-grid">
@@ -884,67 +961,81 @@
         method: 'GET',
         path: '/connect',
         title: 'Connect to reader',
-        desc: 'Open a TCP connection to the UHF reader. Saves the returned connection ID below.',
-        fields: [['ip', 'Reader IP address', '172.19.68.9'], ['port', 'Reader port', '8888']]
+        desc: 'Connect to a reader and return a connection ID.',
+        fields: [['ip', 'Reader IP Address', '172.19.68.9'], ['port', 'Reader TCP Port', '8888', { type: 'number', min: 1, max: 65535, step: 1 }]]
       },
       {
         method: 'GET',
         path: '/disconnect',
-        title: 'Disconnect',
-        desc: 'Close the reader session and release its device slot.',
-        fields: [['connectionId', 'Connection ID', '']]
+        title: 'Disconnect to reader',
+        desc: 'Close the reader connection.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
+      },
+      {
+        method: 'POST',
+        path: '/set-power',
+        title: 'Set reader power',
+        desc: 'Set the reader RF power.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['power', 'RF Power (dBm)', '30', { type: 'number', min: 0, max: 30, step: 1 }], ['save', 'Persist Setting', '', { type: 'switch' }]]
       },
       {
         method: 'GET',
-        path: '/read',
-        title: 'Read single EPC',
-        desc: 'Read the EPC from the tag currently in range.',
-        fields: [['connectionId', 'Connection ID', '']]
+        path: '/inventory',
+        title: 'Read inventory tags',
+        desc: 'Scan for tags and return their available RFID data.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       },
       {
         method: 'POST',
         path: '/write',
-        title: 'Write single EPC',
-        desc: 'Write an EPC to a tag. The API checks for exactly 24 characters.',
-        fields: [['connectionId', 'Connection ID', ''], ['epcCode', '24-character EPC', '000000000000000000000000']]
+        title: 'Write single tag',
+        desc: 'Write a 24-character EPC to a tag.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['epcCode', 'EPC (24 Hex Characters)', '0092000000000000AAC50000']]
       },
       {
-        method: 'GET',
-        path: '/start-read',
-        title: 'Start inventory reading',
-        desc: 'Begin continuous inventory scanning.',
-        fields: [['connectionId', 'Connection ID', '']]
+        method: 'POST',
+        path: '/mask',
+        title: 'Set tag mask',
+        desc: 'Set a memory-bank match for inventory and writes.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['bank', 'Memory Bank', '', { type: 'select', options: [['1', '1 - EPC'], ['2', '2 - TID'], ['3', '3 - USER']] }], ['startAddress', 'Start Address (Byte Offset)', '4', { type: 'number', readOnly: true }], ['data', 'Match Bytes (Hex)', '0092000000000000AAC50000']]
       },
       {
-        method: 'GET',
-        path: '/stop-read',
-        title: 'Stop inventory reading',
-        desc: 'Stop continuous inventory scanning.',
-        fields: [['connectionId', 'Connection ID', '']]
+        method: 'POST',
+        path: '/unmask',
+        title: 'Clear tag mask',
+        desc: 'Clear the active mask for the selected memory bank.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['bank', 'Memory Bank', '', { type: 'select', options: [['1', '1 - EPC'], ['2', '2 - TID'], ['3', '3 - USER']] }]]
+      },
+      {
+        method: 'POST',
+        path: '/designate',
+        title: 'Designate tag',
+        desc: 'Use a complete EPC to select inventory and write targets.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['epcCode', 'EPC (24 Hex Characters)', '0092000000000000AAC50000']]
       },
       {
         method: 'POST',
         path: '/production-scan',
         title: 'Production scan',
         desc: 'Requires a blank EPC tag and a matching barcode record. Writes the production EPC and marks the record as produced.',
-        fields: [['connectionId', 'Connection ID', ''], ['barcode', 'Production barcode', 'CFM258999L']]
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['barcode', 'Production Barcode', 'CFM258999L']]
       },
       {
         method: 'POST',
         path: '/warehouse-stock-in',
         title: 'Warehouse stock-in',
         desc: 'Reads the tag, validates production status, writes suffix 1111, and marks the record in stock.',
-        fields: [['connectionId', 'Connection ID', '']]
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       },
       {
         method: 'POST',
         path: '/warehouse-stock-out',
         title: 'Warehouse stock-out',
         desc: 'Reads the tag, validates stock status, writes suffix 0000, and marks the record out of stock.',
-        fields: [['connectionId', 'Connection ID', '']]
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       }
     ];
-    const mainPaths = new Set(['/connect', '/disconnect', '/read', '/write', '/start-read', '/stop-read']);
+    const mainPaths = new Set(['/connect', '/disconnect', '/write', '/inventory', '/set-power', '/mask', '/unmask', '/designate']);
 
     for (const [i, ep] of endpoints.entries()) {
       const endpointRoot = document.querySelector(mainPaths.has(ep.path) ? '#main-endpoints' : '#custom-endpoints');
@@ -965,9 +1056,20 @@
       description.textContent = ep.desc;
       body.append(description);
 
+      if (ep.help?.length) {
+        const helpList = document.createElement('ul');
+        helpList.className = 'ep-help';
+        for (const item of ep.help) {
+          const helpItem = document.createElement('li');
+          helpItem.textContent = item;
+          helpList.append(helpItem);
+        }
+        body.append(helpList);
+      }
+
       const inputs = document.createElement('div');
       inputs.className = 'ep-inputs';
-      for (const [name, label, placeholder] of ep.fields) {
+      for (const [name, label, placeholder, component = {}] of ep.fields) {
         const wrapper = document.createElement('div');
         wrapper.className = 'field';
 
@@ -976,16 +1078,58 @@
         labelElement.htmlFor = id;
         labelElement.textContent = label;
 
-        const input = document.createElement('input');
+        const input = document.createElement(component.type === 'select' ? 'select' : 'input');
         input.id = id;
         input.dataset.name = name;
-        input.placeholder = placeholder || name;
-        if (name === 'connectionId') input.dataset.connection = 'true';
+        if (component.type === 'select') {
+          for (const [value, text] of component.options) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            input.append(option);
+          }
+        } else {
+          input.type = component.type === 'switch' ? 'checkbox' : (component.type || 'text');
+          if (placeholder) input.placeholder = placeholder;
+          if (component.min !== undefined) input.min = component.min;
+          if (component.max !== undefined) input.max = component.max;
+          if (component.step !== undefined) input.step = component.step;
+          if (component.readOnly) input.readOnly = true;
+        }
 
-        wrapper.append(labelElement, input);
+        if (component.type === 'switch') {
+          input.className = 'switch-toggle';
+          input.setAttribute('role', 'switch');
+          input.setAttribute('aria-checked', 'false');
+          const control = document.createElement('div');
+          control.className = 'switch-control';
+          const state = document.createElement('span');
+          state.className = 'switch-state';
+          state.textContent = 'Off';
+          input.addEventListener('change', () => {
+            state.textContent = input.checked ? 'On' : 'Off';
+            input.setAttribute('aria-checked', String(input.checked));
+          });
+          control.append(input, state);
+          wrapper.append(labelElement, control);
+        } else {
+          wrapper.append(labelElement, input);
+        }
+
+        if (name === 'connectionId') input.dataset.connection = 'true';
         inputs.append(wrapper);
       }
       body.append(inputs);
+
+      if (ep.path === '/mask') {
+        const bankInput = inputs.querySelector('[data-name="bank"]');
+        const addressInput = inputs.querySelector('[data-name="startAddress"]');
+        const updateStartAddress = () => {
+          addressInput.value = bankInput.value === '1' ? '4' : '0';
+        };
+        bankInput.addEventListener('change', updateStartAddress);
+        updateStartAddress();
+      }
 
       const actions = document.createElement('div');
       actions.className = 'ep-actions';
@@ -1118,8 +1262,14 @@
     async function send(ep, details, button) {
       const token = tokenInput.value.trim();
       const params = new URLSearchParams();
-      details.querySelectorAll('input[data-name]').forEach(input => {
-        if (input.value.trim()) params.set(input.dataset.name, input.value.trim());
+      const fields = [...details.querySelectorAll('[data-name]')];
+
+      fields.forEach(input => {
+        if (input.type === 'checkbox') {
+          params.set(input.dataset.name, String(input.checked));
+        } else if (input.value.trim()) {
+          params.set(input.dataset.name, input.value.trim());
+        }
       });
 
       const url = `${getApiBase()}/api/uhf${ep.path}${params.size ? '?' + params : ''}`;
