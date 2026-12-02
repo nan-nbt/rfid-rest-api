@@ -1,0 +1,106 @@
+@page {
+  size: A4;
+  margin: 17mm 16mm 19mm;
+}
+
+html {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #17232d;
+  font-size: 10pt;
+  line-height: 1.48;
+}
+
+body {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+h1, h2, h3 {
+  color: #123d3b;
+  line-height: 1.2;
+  break-after: avoid-page;
+}
+
+h1 {
+  font-size: 27pt;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 17pt;
+  margin-top: 1.5em;
+  padding-bottom: 4pt;
+  border-bottom: 1px solid #c7d6d3;
+}
+
+h3 {
+  font-size: 12pt;
+  margin-top: 1.2em;
+}
+
+p, li {
+  orphans: 3;
+  widows: 3;
+}
+
+a {
+  color: #126a62;
+  text-decoration: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10pt 0 14pt;
+  font-size: 9pt;
+  break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #cbd6da;
+  padding: 5pt 7pt;
+  vertical-align: top;
+  text-align: left;
+}
+
+th {
+  background: #e8f0ee;
+  color: #123d3b;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f1f5f6;
+  border: 1px solid #d7e0e2;
+  border-left: 3px solid #238579;
+  padding: 8pt 10pt;
+  font-size: 8.2pt;
+  line-height: 1.4;
+  break-inside: avoid;
+}
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: .92em;
+  overflow-wrap: anywhere;
+}
+
+blockquote {
+  margin: 10pt 0;
+  padding: 2pt 10pt;
+  border-left: 3px solid #85aaa4;
+  color: #42545b;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #cbd6da;
+}
+
+@media screen {
+  body {
+    max-width: 850px;
+    padding: 32px;
+  }
+}

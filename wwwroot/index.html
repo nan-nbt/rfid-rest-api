@@ -223,7 +223,8 @@
       font-weight: 650
     }
 
-    input {
+    input,
+    select {
       border: 1px solid var(--line);
       border-radius: 9px;
       background: #0f1b23;
@@ -233,9 +234,59 @@
       outline: none
     }
 
-    input:focus {
+    input:focus,
+    select:focus {
       border-color: var(--mint);
       box-shadow: 0 0 0 3px #8ce0bc20
+    }
+
+    input[readonly] {
+      color: var(--muted);
+      cursor: not-allowed
+    }
+
+    .switch-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 41px
+    }
+
+    .switch-toggle {
+      appearance: none;
+      position: relative;
+      width: 44px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #263941;
+      cursor: pointer
+    }
+
+    .switch-toggle:before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #d5e1dd
+    }
+
+    .switch-toggle:checked {
+      background: var(--mint)
+    }
+
+    .switch-toggle:checked:before {
+      transform: translateX(20px);
+      background: #12251f
+    }
+
+    .switch-state {
+      color: var(--muted);
+      font-size: .82rem
     }
 
     .hint {
@@ -318,6 +369,18 @@
       font-size: .88rem;
       color: var(--muted);
       margin: 12px 0
+    }
+
+    .ep-help {
+      margin: 10px 0 14px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.55
+    }
+
+    .ep-help li+li {
+      margin-top: 5px
     }
 
     .ep-inputs {
@@ -674,8 +737,7 @@
       padding: 11px 38px 11px 13px;
       min-width: 0;
       outline: none;
-      cursor: pointer;
-      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease
+      cursor: pointer
     }
 
     .db-form select:hover {
@@ -727,7 +789,7 @@
       <div>
         <section class="card">
           <h2>Main Methods</h2>
-          <p class="muted">Reader connection and direct tag operations. POST operations use query parameters.</p>
+          <p class="muted">Reader connection and direct tag operations. Endpoint parameters are sent in the query string.</p>
           <div class="endpoint-list" id="main-endpoints"></div>
         </section>
         <section class="card notes">
@@ -754,7 +816,7 @@
           <div class="result-head">
             <h3>Database</h3><span class="status" id="table-status">Loading...</span>
           </div>
-          <p class="muted">Realtime of the <code class="code-highlight">sample_barcode</code> database table automatic refreshes every 5 seconds.</p>
+          <p class="muted">The <code class="code-highlight">sample_barcode</code> table refreshes every 5 seconds.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -786,6 +848,18 @@
               <code class="code-highlight">sample_barcode</code> in PostgreSQL.</li>
             <li>Disconnect when you are finished. Reader sessions are stored in this server instance's memory.</li>
           </ul><span class="pill">Windows x86 reader libraries</span> <span class="pill">PostgreSQL workflows</span>
+        </section>
+        <section class="card notes">
+          <h3>Reader Operation Details</h3>
+          <ul>
+            <li><strong>Connection:</strong> Use the <code class="code-highlight">connectionId</code> returned by Connect for reader operations. Disconnect when finished.</li>
+            <li><strong>Inventory:</strong> Scans for 500 ms. Records are unique by the EPC/TID pair. EPC is compact hexadecimal; fields are ordered tid, epc, ant, rssi, pc, user, sensor. An active mask filters results.</li>
+            <li><strong>Write:</strong> Sends one EPC write command. An active mask or designation selects matching tags; without one, the reader uses its native unfiltered behavior. Use a complete EPC or unique TID mask to narrow the target.</li>
+            <li><strong>Mask banks:</strong> Bank 1 is EPC, bank 2 is TID, and bank 3 is USER. Match data is hexadecimal; spaces are stripped and shorter values match a prefix.</li>
+            <li><strong>Start address:</strong> Measured in bytes and set automatically by Memory Bank: EPC uses address 4 (after CRC and PC); TID and USER use address 0.</li>
+            <li><strong>Mask and Designate:</strong> Either replaces the current selector. Designate selects a complete 24-character EPC. Unmask clears the selector for the same bank.</li>
+            <li><strong>Power:</strong> Set RF power from 0 to 30 dBm. Turn on Persist Setting to save it on the reader.</li>
+          </ul>
         </section>
         <section class="card" id="contact">
           <h2>Contact Information</h2>
@@ -851,8 +925,8 @@
               </select><span class="hint" id="inout-hint">Choose the warehouse status, or leave it unset.</span></div>
           </div>
           <div class="db-toolbar"><div class="db-actions"><button class="run" id="sample-save" type="submit">Save Record</button><button
-                class="run cancel" id="sample-cancel" type="button" hidden>Cancel Edit</button></div><span
-              class="hint" id="sample-message" role="status"></span></div>
+                class="run cancel" id="sample-cancel" type="button" hidden>Cancel Edit</button></div><output
+              class="hint" id="sample-message"></output></div>
         </form>
         <div class="table-wrap">
           <table>
@@ -876,75 +950,89 @@
         </div>
       </section>
     </template>
-    <p class="footer">RFIDAPI project documentation | .NET 9 | ASP.NET Core | Version 1.1.3</p>
+    <p class="footer">RFIDAPI project documentation | .NET 9 | ASP.NET Core | Version 1.2.0</p>
   </main>
-  <script>
+  <script type="module">
     const endpoints = [
       {
         method: 'GET',
         path: '/connect',
         title: 'Connect to reader',
-        desc: 'Open a TCP connection to the UHF reader. Saves the returned connection ID below.',
-        fields: [['ip', 'Reader IP address', '172.19.68.9'], ['port', 'Reader port', '8888']]
+        desc: 'Connect to a reader and return a connection ID.',
+        fields: [['ip', 'Reader IP Address', 'Enter reader IP address'], ['port', 'Reader TCP Port', '8888', { type: 'number', min: 1, max: 65535, step: 1 }]]
       },
       {
         method: 'GET',
         path: '/disconnect',
-        title: 'Disconnect',
-        desc: 'Close the reader session and release its device slot.',
-        fields: [['connectionId', 'Connection ID', '']]
+        title: 'Disconnect to reader',
+        desc: 'Close the reader connection.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
+      },
+      {
+        method: 'POST',
+        path: '/set-power',
+        title: 'Set reader power',
+        desc: 'Set the reader RF power.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['power', 'RF Power (dBm)', '30', { type: 'number', min: 0, max: 30, step: 1 }], ['save', 'Persist Setting', '', { type: 'switch' }]]
       },
       {
         method: 'GET',
-        path: '/read',
-        title: 'Read single EPC',
-        desc: 'Read the EPC from the tag currently in range.',
-        fields: [['connectionId', 'Connection ID', '']]
+        path: '/inventory',
+        title: 'Read inventory tags',
+        desc: 'Scan for tags and return their available RFID data.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       },
       {
         method: 'POST',
         path: '/write',
-        title: 'Write single EPC',
-        desc: 'Write an EPC to a tag. The API checks for exactly 24 characters.',
-        fields: [['connectionId', 'Connection ID', ''], ['epcCode', '24-character EPC', '000000000000000000000000']]
+        title: 'Write single tag',
+        desc: 'Write a 24-character EPC to a tag.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['epcCode', 'EPC (24 Hex Characters)', '0092000000000000AAC50000']]
       },
       {
-        method: 'GET',
-        path: '/start-read',
-        title: 'Start inventory reading',
-        desc: 'Begin continuous inventory scanning.',
-        fields: [['connectionId', 'Connection ID', '']]
+        method: 'POST',
+        path: '/mask',
+        title: 'Set tag mask',
+        desc: 'Set a memory-bank match for inventory and writes.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['bank', 'Memory Bank', '', { type: 'select', options: [['1', '1 - EPC'], ['2', '2 - TID'], ['3', '3 - USER']] }], ['startAddress', 'Start Address (Byte Offset)', '4', { type: 'number', readOnly: true }], ['data', 'Match Bytes (Hex)', '0092000000000000AAC50000']]
       },
       {
-        method: 'GET',
-        path: '/stop-read',
-        title: 'Stop inventory reading',
-        desc: 'Stop continuous inventory scanning.',
-        fields: [['connectionId', 'Connection ID', '']]
+        method: 'POST',
+        path: '/unmask',
+        title: 'Clear tag mask',
+        desc: 'Clear the active mask for the selected memory bank.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['bank', 'Memory Bank', '', { type: 'select', options: [['1', '1 - EPC'], ['2', '2 - TID'], ['3', '3 - USER']] }]]
+      },
+      {
+        method: 'POST',
+        path: '/designate',
+        title: 'Designate tag',
+        desc: 'Use a complete EPC to select inventory and write targets.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['epcCode', 'EPC (24 Hex Characters)', '0092000000000000AAC50000']]
       },
       {
         method: 'POST',
         path: '/production-scan',
         title: 'Production scan',
         desc: 'Requires a blank EPC tag and a matching barcode record. Writes the production EPC and marks the record as produced.',
-        fields: [['connectionId', 'Connection ID', ''], ['barcode', 'Production barcode', 'CFM258999L']]
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['barcode', 'Production Barcode', 'CFM258999L']]
       },
       {
         method: 'POST',
         path: '/warehouse-stock-in',
         title: 'Warehouse stock-in',
         desc: 'Reads the tag, validates production status, writes suffix 1111, and marks the record in stock.',
-        fields: [['connectionId', 'Connection ID', '']]
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       },
       {
         method: 'POST',
         path: '/warehouse-stock-out',
         title: 'Warehouse stock-out',
         desc: 'Reads the tag, validates stock status, writes suffix 0000, and marks the record out of stock.',
-        fields: [['connectionId', 'Connection ID', '']]
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       }
     ];
-    const mainPaths = new Set(['/connect', '/disconnect', '/read', '/write', '/start-read', '/stop-read']);
+    const mainPaths = new Set(['/connect', '/disconnect', '/write', '/inventory', '/set-power', '/mask', '/unmask', '/designate']);
 
     for (const [i, ep] of endpoints.entries()) {
       const endpointRoot = document.querySelector(mainPaths.has(ep.path) ? '#main-endpoints' : '#custom-endpoints');
@@ -965,9 +1053,20 @@
       description.textContent = ep.desc;
       body.append(description);
 
+      if (ep.help?.length) {
+        const helpList = document.createElement('ul');
+        helpList.className = 'ep-help';
+        for (const item of ep.help) {
+          const helpItem = document.createElement('li');
+          helpItem.textContent = item;
+          helpList.append(helpItem);
+        }
+        body.append(helpList);
+      }
+
       const inputs = document.createElement('div');
       inputs.className = 'ep-inputs';
-      for (const [name, label, placeholder] of ep.fields) {
+      for (const [name, label, placeholder, component = {}] of ep.fields) {
         const wrapper = document.createElement('div');
         wrapper.className = 'field';
 
@@ -976,16 +1075,58 @@
         labelElement.htmlFor = id;
         labelElement.textContent = label;
 
-        const input = document.createElement('input');
+        const input = document.createElement(component.type === 'select' ? 'select' : 'input');
         input.id = id;
         input.dataset.name = name;
-        input.placeholder = placeholder || name;
-        if (name === 'connectionId') input.dataset.connection = 'true';
+        if (component.type === 'select') {
+          for (const [value, text] of component.options) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            input.append(option);
+          }
+        } else {
+          input.type = component.type === 'switch' ? 'checkbox' : (component.type || 'text');
+          if (placeholder) input.placeholder = placeholder;
+          if (component.min !== undefined) input.min = component.min;
+          if (component.max !== undefined) input.max = component.max;
+          if (component.step !== undefined) input.step = component.step;
+          if (component.readOnly) input.readOnly = true;
+        }
 
-        wrapper.append(labelElement, input);
+        if (component.type === 'switch') {
+          input.className = 'switch-toggle';
+          input.setAttribute('role', 'switch');
+          input.setAttribute('aria-checked', 'false');
+          const control = document.createElement('div');
+          control.className = 'switch-control';
+          const state = document.createElement('span');
+          state.className = 'switch-state';
+          state.textContent = 'Off';
+          input.addEventListener('change', () => {
+            state.textContent = input.checked ? 'On' : 'Off';
+            input.setAttribute('aria-checked', String(input.checked));
+          });
+          control.append(input, state);
+          wrapper.append(labelElement, control);
+        } else {
+          wrapper.append(labelElement, input);
+        }
+
+        if (name === 'connectionId') input.dataset.connection = 'true';
         inputs.append(wrapper);
       }
       body.append(inputs);
+
+      if (ep.path === '/mask') {
+        const bankInput = inputs.querySelector('[data-name="bank"]');
+        const addressInput = inputs.querySelector('[data-name="startAddress"]');
+        const updateStartAddress = () => {
+          addressInput.value = bankInput.value === '1' ? '4' : '0';
+        };
+        bankInput.addEventListener('change', updateStartAddress);
+        updateStartAddress();
+      }
 
       const actions = document.createElement('div');
       actions.className = 'ep-actions';
@@ -1014,7 +1155,10 @@
     const rowActionsTemplate = document.querySelector('#row-actions-template');
 
     function getApiBase() {
-      return apiBaseInput.value.trim().replace(/\/+$/, '');
+      const base = apiBaseInput.value.trim();
+      let end = base.length;
+      while (end > 0 && base[end - 1] === '/') end--;
+      return base.slice(0, end);
     }
 
     function getAuthHeaders(token = tokenInput.value.trim()) {
@@ -1022,7 +1166,9 @@
     }
 
     function getSampleBarcodeUrl(id = '') {
-      return `${getApiBase()}/api/uhf/sample-barcode${id ? `/${id}` : ''}`;
+      const route = '/api/uhf/sample-barcode';
+      const recordPath = id ? `/${encodeURIComponent(id)}` : '';
+      return `${getApiBase()}${route}${recordPath}`;
     }
 
     function formatHttpStatus(res) {
@@ -1115,14 +1261,61 @@
       });
     }
 
-    async function send(ep, details, button) {
-      const token = tokenInput.value.trim();
+    function createEndpointUrl(endpoint, details) {
       const params = new URLSearchParams();
-      details.querySelectorAll('input[data-name]').forEach(input => {
-        if (input.value.trim()) params.set(input.dataset.name, input.value.trim());
+      const fields = details.querySelectorAll('[data-name]');
+      fields.forEach(input => {
+        if (input.type === 'checkbox') {
+          params.set(input.dataset.name, String(input.checked));
+        } else if (input.value.trim()) {
+          params.set(input.dataset.name, input.value.trim());
+        }
       });
 
-      const url = `${getApiBase()}/api/uhf${ep.path}${params.size ? '?' + params : ''}`;
+      const query = params.size ? `?${params}` : '';
+      return `${getApiBase()}/api/uhf${endpoint.path}${query}`;
+    }
+
+    function parseJsonOrNull(raw) {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function updateConnectionId(endpoint, response, raw) {
+      if (!response.ok) return;
+      const payload = parseJsonOrNull(raw);
+      if (!payload) return;
+
+      if (endpoint.path === '/connect') {
+        const connectionId = payload.data?.connection_id ?? payload.connectionId ?? payload.connection_id;
+        if (connectionId) setConnectionId(connectionId);
+      } else if (endpoint.path === '/disconnect' && (payload.success || payload.result)) {
+        setConnectionId('');
+      }
+    }
+
+    function displayEndpointResponse(response, raw, started) {
+      const payload = parseJsonOrNull(raw);
+      const formatted = payload === null ? raw : JSON.stringify(payload, null, 2);
+      responseBody.textContent = formatted || '(empty response body)';
+      responseStatus.className = `status ${response.ok ? 'ok' : 'err'}`;
+      responseStatus.textContent = formatHttpStatus(response);
+      durationMeta.textContent = `${Math.round(performance.now() - started)} ms`;
+    }
+
+    function displayRequestFailure(error, started) {
+      responseStatus.className = 'status err';
+      responseStatus.textContent = 'Request failed';
+      responseBody.textContent = `${error.message}\n\nCheck the server address, HTTPS certificate, and CORS policy if calling another host.`;
+      durationMeta.textContent = `${Math.round(performance.now() - started)} ms`;
+    }
+
+    async function send(ep, details, button) {
+      const token = tokenInput.value.trim();
+      const url = createEndpointUrl(ep, details);
       button.disabled = true;
       responseStatus.className = 'status';
       responseStatus.textContent = 'Sending...';
@@ -1135,38 +1328,11 @@
           method: ep.method,
           headers: getAuthHeaders(token)
         });
-        const elapsed = Math.round(performance.now() - started);
         const raw = await res.text();
-        let formatted = raw;
-
-        try {
-          formatted = JSON.stringify(JSON.parse(raw), null, 2);
-        } catch { }
-
-        responseBody.textContent = formatted || '(empty response body)';
-        responseStatus.className = `status ${res.ok ? 'ok' : 'err'}`;
-        responseStatus.textContent = formatHttpStatus(res);
-        durationMeta.textContent = `${elapsed} ms`;
-
-        if (ep.path === '/connect' && res.ok) {
-          try {
-            const data = JSON.parse(raw);
-            const connId = data.data?.connection_id ?? data.connectionId ?? data.connection_id;
-            if (connId) setConnectionId(connId);
-          } catch { }
-        }
-
-        if (ep.path === '/disconnect' && res.ok) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed.success || parsed.result) setConnectionId('');
-          } catch { }
-        }
+        displayEndpointResponse(res, raw, started);
+        updateConnectionId(ep, res, raw);
       } catch (error) {
-        responseStatus.className = 'status err';
-        responseStatus.textContent = 'Request failed';
-        responseBody.textContent = `${error.message}\n\nCheck the server address, HTTPS certificate, and CORS policy if calling another host.`;
-        durationMeta.textContent = `${Math.round(performance.now() - started)} ms`;
+        displayRequestFailure(error, started);
       } finally {
         button.disabled = false;
       }
@@ -1337,7 +1503,7 @@
     }
 
     addCardToggles();
-    loadBarcodeRows();
+    await loadBarcodeRows();
     setInterval(() => {
       if (tokenInput.value.trim()) loadBarcodeRows();
     }, 5000);

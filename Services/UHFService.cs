@@ -9,9 +9,7 @@ public class UhfService
 {
     private readonly IDbContextFactory<AppDbContext> _factory;
     private bool _isConnected;
-    private bool _isInventory;
-    public bool IsInventory => _isInventory;
-    private readonly List<UhfTagInfo> _tagList = [];
+    private (byte Bank, int StartAddress, byte[] Data)? _tagMask;
 
     /*
      * Constructor
@@ -51,54 +49,116 @@ public class UhfService
         return false;
     }
 
-    public bool StartReadInventory()
+    public static bool SetPower(byte power, bool save = false)
     {
-        if (_isInventory)
+        return UhfApi.SetPower(power, save);
+    }
+
+    public bool SetMask(byte bank, int startAddress, byte[] data)
+    {
+        if (!ClearReaderFilters())
         {
             return false;
         }
 
-        var inventory = UhfApi.StartInventory();
-        if (inventory)
-        {
-            _isInventory = true;
-            return true;
-        }
-
-        return false;
+        _tagMask = (bank, startAddress, data.ToArray());
+        return true;
     }
 
-    public bool StopReadInventory()
+    public bool Unmask(byte bank)
     {
-        if (_isInventory)
+        if (!UhfApi.ClearFilter(bank))
+        {
+            return false;
+        }
+
+        if (_tagMask?.Bank == bank)
+        {
+            _tagMask = null;
+        }
+
+        return true;
+    }
+
+    public bool Designate(string epcCode)
+    {
+        var epcData = DataConvert.HexStringToByteArray(epcCode);
+        // EPC data begins after the CRC and PC words in the EPC memory bank.
+        return epcData.Length > 0 && SetMask(1, 4, epcData);
+    }
+
+    public async Task<List<UhfTagInfo>?> Inventory(int durationMs = 500)
+    {
+        if (!ClearReaderFilters())
+        {
+            return null;
+        }
+
+        if (!UhfApi.EnableEpcTidInventory() || !UhfApi.StartInventory())
+        {
+            return null;
+        }
+
+        var tags = new List<UhfTagInfo>();
+        var seenTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            var start = Environment.TickCount;
+            while (Environment.TickCount - start < durationMs)
+            {
+                var info = UhfApi.ReadTagFromBuffer();
+                var tagKey = info is null ? string.Empty : $"{info.Epc}|{info.Tid}";
+                if (info is not null && seenTags.Add(tagKey))
+                {
+                    tags.Add(info);
+                }
+
+                await Task.Delay(10);
+            }
+        }
+        finally
         {
             UhfApi.StopInventory();
-
-            _isInventory = false;
-
-            return true;
         }
-        
-        return false;
+
+        return _tagMask is null
+            ? tags
+            : tags.Where(MatchesTagMask).ToList();
     }
 
-    public async Task<List<UhfTagInfo>> GetListEPC()
+    private static bool ClearReaderFilters()
     {
-        var start = Environment.TickCount;
+        return UhfApi.ClearFilter(1) &&
+               UhfApi.ClearFilter(2) &&
+               UhfApi.ClearFilter(3);
+    }
 
-        while (Environment.TickCount - start < 500)
+    private bool MatchesTagMask(UhfTagInfo tag)
+    {
+        if (_tagMask is not { } mask)
         {
-            var info = UhfApi.ReadTagFromBuffer();
-
-            if (info is not null && !_tagList.Any(tag => tag.Epc == info.Epc))
-            {
-                _tagList.Add(info);
-            }
-
-            await Task.Delay(10);
+            return true;
         }
 
-        return _tagList;
+        var bankData = mask.Bank switch
+        {
+            1 => tag.Epc,
+            2 => tag.Tid,
+            3 => tag.User,
+            _ => string.Empty
+        };
+
+        // Inventory EPC values omit the CRC and PC words, which occupy the first 4 bytes.
+        var dataOffset = mask.StartAddress - (mask.Bank == 1 ? 4 : 0);
+        var hexMask = Convert.ToHexString(mask.Data);
+        var charOffset = dataOffset * 2;
+        if (dataOffset < 0 || bankData.Length < charOffset + hexMask.Length)
+        {
+            return false;
+        }
+
+        return bankData.AsSpan(charOffset, hexMask.Length)
+            .Equals(hexMask.AsSpan(), StringComparison.OrdinalIgnoreCase);
     }
 
     public static Task<string> ReadSingleEPC()
@@ -129,48 +189,46 @@ public class UhfService
 
     public static Task<bool> WriteSingleEPC(string epc)
     {
-        string wdata = epc;
-        string filterData = "";
-        const string tagAccessCode = "00000000";
-
-        int filterBank = 1;
-        byte[]? filterBuff = string.IsNullOrEmpty(filterData)
-            ? null
-            : DataConvert.HexStringToByteArray(filterData);
-        int filterPtr = 32;
-        int filterLen = 0;
-
-        byte[] accessCodeBytes = DataConvert.HexStringToByteArray(tagAccessCode);
-        int bank = 1;
-        int Ptr = 2;
-        int leng = 6;
-        byte[] uDatabuf = DataConvert.HexStringToByteArray(wdata);
-
-        var result = UhfApi.WriteData(accessCodeBytes, (byte)filterBank, filterPtr, filterLen, filterBuff, (byte)bank, Ptr, (byte)leng, uDatabuf);
-        return Task.FromResult(result);
+        return Task.FromResult(WriteEPC(epc, null));
     }
 
-    public static Task<bool> WriteMaskEPC(string epc, string mask)
+    public Task<bool> WriteEpcWithActiveMask(string epc)
     {
-        string wdata = epc;
-        string filterData = mask;
+        // UHFWriteData takes filter start and length in bits. The public mask API
+        // stores byte offsets, so translate here (EPC byte 4 becomes bit 32).
+        (byte Bank, int StartBit, int LengthBits, byte[] Data)? selector = null;
+        if (_tagMask is { } mask)
+        {
+            selector = (
+                mask.Bank,
+                checked(mask.StartAddress * 8),
+                checked(mask.Data.Length * 8),
+                mask.Data);
+        }
+
+        return Task.FromResult(WriteEPC(epc, selector));
+    }
+
+    private static bool WriteEPC(
+        string epc,
+        (byte Bank, int StartBit, int LengthBits, byte[] Data)? selector)
+    {
         const string tagAccessCode = "00000000";
-
-        int filterBank = 1;
-        byte[]? filterBuff = string.IsNullOrEmpty(filterData)
-            ? null
-            : DataConvert.HexStringToByteArray(filterData);
-        int filterPtr = 32;
-        int filterLen = 0;
-
         byte[] accessCodeBytes = DataConvert.HexStringToByteArray(tagAccessCode);
-        int bank = 1;
-        int Ptr = 2;
-        int leng = 6;
-        byte[] uDatabuf = DataConvert.HexStringToByteArray(wdata);
+        byte[] epcBytes = DataConvert.HexStringToByteArray(epc);
 
-        var result = UhfApi.WriteData(accessCodeBytes, (byte)filterBank, filterPtr, filterLen, filterBuff, (byte)bank, Ptr, (byte)leng, uDatabuf);
-        return Task.FromResult(result);
+        var result = UhfApi.WriteData(
+            accessCodeBytes,
+            selector?.Bank ?? 1,
+            selector?.StartBit ?? 32,
+            selector?.LengthBits ?? 0,
+            selector?.Data,
+            1,
+            2,
+            (byte)(epcBytes.Length / 2),
+            epcBytes);
+
+        return result;
     }
 
     public async Task<SampleBarcode> FindBarcode(string barcode)
