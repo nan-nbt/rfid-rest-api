@@ -261,8 +261,7 @@
       border: 1px solid var(--line);
       border-radius: 999px;
       background: #263941;
-      cursor: pointer;
-      transition: background .15s ease
+      cursor: pointer
     }
 
     .switch-toggle:before {
@@ -273,8 +272,7 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #d5e1dd;
-      transition: transform .15s ease
+      background: #d5e1dd
     }
 
     .switch-toggle:checked {
@@ -739,8 +737,7 @@
       padding: 11px 38px 11px 13px;
       min-width: 0;
       outline: none;
-      cursor: pointer;
-      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease
+      cursor: pointer
     }
 
     .db-form select:hover {
@@ -928,8 +925,8 @@
               </select><span class="hint" id="inout-hint">Choose the warehouse status, or leave it unset.</span></div>
           </div>
           <div class="db-toolbar"><div class="db-actions"><button class="run" id="sample-save" type="submit">Save Record</button><button
-                class="run cancel" id="sample-cancel" type="button" hidden>Cancel Edit</button></div><span
-              class="hint" id="sample-message" role="status"></span></div>
+                class="run cancel" id="sample-cancel" type="button" hidden>Cancel Edit</button></div><output
+              class="hint" id="sample-message"></output></div>
         </form>
         <div class="table-wrap">
           <table>
@@ -955,14 +952,14 @@
     </template>
     <p class="footer">RFIDAPI project documentation | .NET 9 | ASP.NET Core | Version 1.2.0</p>
   </main>
-  <script>
+  <script type="module">
     const endpoints = [
       {
         method: 'GET',
         path: '/connect',
         title: 'Connect to reader',
         desc: 'Connect to a reader and return a connection ID.',
-        fields: [['ip', 'Reader IP Address', '172.19.68.9'], ['port', 'Reader TCP Port', '8888', { type: 'number', min: 1, max: 65535, step: 1 }]]
+        fields: [['ip', 'Reader IP Address', 'Enter reader IP address'], ['port', 'Reader TCP Port', '8888', { type: 'number', min: 1, max: 65535, step: 1 }]]
       },
       {
         method: 'GET',
@@ -1158,7 +1155,10 @@
     const rowActionsTemplate = document.querySelector('#row-actions-template');
 
     function getApiBase() {
-      return apiBaseInput.value.trim().replace(/\/+$/, '');
+      const base = apiBaseInput.value.trim();
+      let end = base.length;
+      while (end > 0 && base[end - 1] === '/') end--;
+      return base.slice(0, end);
     }
 
     function getAuthHeaders(token = tokenInput.value.trim()) {
@@ -1166,7 +1166,9 @@
     }
 
     function getSampleBarcodeUrl(id = '') {
-      return `${getApiBase()}/api/uhf/sample-barcode${id ? `/${id}` : ''}`;
+      const route = '/api/uhf/sample-barcode';
+      const recordPath = id ? `/${encodeURIComponent(id)}` : '';
+      return `${getApiBase()}${route}${recordPath}`;
     }
 
     function formatHttpStatus(res) {
@@ -1259,11 +1261,9 @@
       });
     }
 
-    async function send(ep, details, button) {
-      const token = tokenInput.value.trim();
+    function createEndpointUrl(endpoint, details) {
       const params = new URLSearchParams();
-      const fields = [...details.querySelectorAll('[data-name]')];
-
+      const fields = details.querySelectorAll('[data-name]');
       fields.forEach(input => {
         if (input.type === 'checkbox') {
           params.set(input.dataset.name, String(input.checked));
@@ -1272,7 +1272,50 @@
         }
       });
 
-      const url = `${getApiBase()}/api/uhf${ep.path}${params.size ? '?' + params : ''}`;
+      const query = params.size ? `?${params}` : '';
+      return `${getApiBase()}/api/uhf${endpoint.path}${query}`;
+    }
+
+    function parseJsonOrNull(raw) {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function updateConnectionId(endpoint, response, raw) {
+      if (!response.ok) return;
+      const payload = parseJsonOrNull(raw);
+      if (!payload) return;
+
+      if (endpoint.path === '/connect') {
+        const connectionId = payload.data?.connection_id ?? payload.connectionId ?? payload.connection_id;
+        if (connectionId) setConnectionId(connectionId);
+      } else if (endpoint.path === '/disconnect' && (payload.success || payload.result)) {
+        setConnectionId('');
+      }
+    }
+
+    function displayEndpointResponse(response, raw, started) {
+      const payload = parseJsonOrNull(raw);
+      const formatted = payload === null ? raw : JSON.stringify(payload, null, 2);
+      responseBody.textContent = formatted || '(empty response body)';
+      responseStatus.className = `status ${response.ok ? 'ok' : 'err'}`;
+      responseStatus.textContent = formatHttpStatus(response);
+      durationMeta.textContent = `${Math.round(performance.now() - started)} ms`;
+    }
+
+    function displayRequestFailure(error, started) {
+      responseStatus.className = 'status err';
+      responseStatus.textContent = 'Request failed';
+      responseBody.textContent = `${error.message}\n\nCheck the server address, HTTPS certificate, and CORS policy if calling another host.`;
+      durationMeta.textContent = `${Math.round(performance.now() - started)} ms`;
+    }
+
+    async function send(ep, details, button) {
+      const token = tokenInput.value.trim();
+      const url = createEndpointUrl(ep, details);
       button.disabled = true;
       responseStatus.className = 'status';
       responseStatus.textContent = 'Sending...';
@@ -1285,38 +1328,11 @@
           method: ep.method,
           headers: getAuthHeaders(token)
         });
-        const elapsed = Math.round(performance.now() - started);
         const raw = await res.text();
-        let formatted = raw;
-
-        try {
-          formatted = JSON.stringify(JSON.parse(raw), null, 2);
-        } catch { }
-
-        responseBody.textContent = formatted || '(empty response body)';
-        responseStatus.className = `status ${res.ok ? 'ok' : 'err'}`;
-        responseStatus.textContent = formatHttpStatus(res);
-        durationMeta.textContent = `${elapsed} ms`;
-
-        if (ep.path === '/connect' && res.ok) {
-          try {
-            const data = JSON.parse(raw);
-            const connId = data.data?.connection_id ?? data.connectionId ?? data.connection_id;
-            if (connId) setConnectionId(connId);
-          } catch { }
-        }
-
-        if (ep.path === '/disconnect' && res.ok) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed.success || parsed.result) setConnectionId('');
-          } catch { }
-        }
+        displayEndpointResponse(res, raw, started);
+        updateConnectionId(ep, res, raw);
       } catch (error) {
-        responseStatus.className = 'status err';
-        responseStatus.textContent = 'Request failed';
-        responseBody.textContent = `${error.message}\n\nCheck the server address, HTTPS certificate, and CORS policy if calling another host.`;
-        durationMeta.textContent = `${Math.round(performance.now() - started)} ms`;
+        displayRequestFailure(error, started);
       } finally {
         button.disabled = false;
       }
@@ -1487,7 +1503,7 @@
     }
 
     addCardToggles();
-    loadBarcodeRows();
+    await loadBarcodeRows();
     setInterval(() => {
       if (tokenInput.value.trim()) loadBarcodeRows();
     }, 5000);
