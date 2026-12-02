@@ -1,6 +1,6 @@
 # RFIDAPI
 
-RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It provides secured reader operations and manufacturing and warehouse workflows with a standardized Unified Envelope JSON response pattern across all endpoints.
+RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It provides secured reader operations and manufacturing and warehouse workflows with a standardized JSON response envelope. Successful `DELETE` requests return `204 No Content` without a body.
 
 ---
 
@@ -17,14 +17,14 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
 - [Interactive Web Console](#interactive-web-console)
 - [Unified Envelope Response Pattern](#unified-envelope-response-pattern)
 - [API Endpoints](#api-endpoints)
-  - [Connect](#1-connect-to-rfid-device)
-  - [Disconnect](#2-disconnect)
+  - [Connect to Reader](#1-connect-to-reader)
+  - [Disconnect to Reader](#2-disconnect-to-reader)
   - [Set Reader Power](#3-set-reader-power)
-  - [Inventory Tags](#4-inventory-tags)
-  - [Write Single EPC](#5-write-single-epc)
+  - [Read Inventory Tags](#4-read-inventory-tags)
+  - [Write Single Tag](#5-write-single-tag)
   - [Set Tag Mask](#6-set-tag-mask)
   - [Clear Tag Mask](#7-clear-tag-mask)
-  - [Designate EPC Tag](#8-designate-epc-tag)
+  - [Designate Tag](#8-designate-tag)
   - [Production Scan](#9-production-scan)
   - [Warehouse Stock In](#10-warehouse-stock-in)
   - [Warehouse Stock Out](#11-warehouse-stock-out)
@@ -41,15 +41,15 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
   - In-memory connection tracking that checks for an existing connection by client IP and reader address (`ip:port`).
   - Active session tracking using unique GUID connection IDs.
 - **RFID Tag Operations**:
-  - Inventory returns EPC, TID, RSSI, antenna, and user memory data when available. EPC values are returned as hexadecimal data.
-  - Write a 24-character hex EPC code to a tag.
-  - Run bounded inventory scans and apply per-connection API-side tag filters or EPC designations.
+  - Inventory scans for 500 ms and returns EPC/TID records with antenna, RSSI, and user data when supplied by the reader.
+  - Write a 24-character hexadecimal EPC. An active mask or designation is passed to the reader as a write selector.
+  - Apply a per-connection memory-bank mask or complete EPC designation to inventory and writes.
 - **Manufacturing & Warehouse Workflows**:
   - **Production Scan**: Requires the initial blank tag EPC (`000000000000000000000000`), finds a database record by barcode, writes `rfid_code + dem_mk`, and sets `prod_mk` to `Y`.
   - **Warehouse Stock-In**: Finds a database record by the tag's 20-character RFID code, writes the `1111` suffix, and sets `dem_mk` to `1111` and `inout_mk` to `A`.
   - **Warehouse Stock-Out**: Requires a nonempty warehouse mark other than `B`, writes the `0000` suffix, and sets `dem_mk` to `0000` and `inout_mk` to `B`.
 - **Unified Envelope Response Pattern**:
-  - All endpoints return a consistent JSON envelope with `success`, `status_code`, `message`, `timestamp`, and either a `data` object (success) or an `error` object (failure).
+  - JSON responses use a consistent envelope with `success`, `status_code`, `message`, `timestamp`, and either a `data` payload (object or array) or an `error` object. Successful `DELETE` requests return `204 No Content` without a body.
   - All JSON property names use `snake_case`.
   - `status_code` and `message` always reflect real HTTP status codes and their standard uppercase text (e.g. `200` / `"OK"`, `400` / `"BAD REQUEST"`, `404` / `"NOT FOUND"`, `502` / `"BAD GATEWAY"`).
   - Framework-level model binding errors (missing required query parameters) are also intercepted and returned in the same envelope format.
@@ -64,7 +64,7 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
   - Authenticated list, create, update, and delete operations for sample barcode records. The API limits the table to two records when creating through the management route.
 - **Interactive Web Console**:
   - Static API console served from `wwwroot/index.html`, with separate cards for main RFID operations, custom workflows, responses, prerequisites, and database management.
-  - The RFID Code field in Database Management auto-formats input as space-separated hex pairs on key-up (e.g. `0092000000000000AB76` → `00 92 00 00 00 00 00 00 AB 76`).
+  - Database Management requires a 20-character hexadecimal RFID code, a four-bit DEM mark, and a supported production mark.
   - Database tables refresh every five seconds while a bearer token is present. Clearing the token clears the displayed records and returns the database status to `Ready`.
   - The navigation bar links to the Contact Information card. The page footer identifies this release as version `1.1.3`.
 
@@ -286,10 +286,9 @@ The browser console is served from the application root (`/`). It separates the 
 
 The Database Management card supports listing, creating, editing, and deleting records:
 
-- The **RFID Code** input field automatically formats its display value as space-separated hex pairs on key-up (e.g. typing `0092000000000000AB76` renders as `00 92 00 00 00 00 00 00 AB 76`). Spaces are stripped before the value is sent to the API.
-- The form validates: a required barcode, exactly 20 hexadecimal characters for RFID code, exactly four binary digits for DEM mark, and the supported production and warehouse mark values.
+- The form requires a barcode, exactly 20 hexadecimal characters for RFID code, exactly four binary digits for DEM mark, and a supported production mark. Warehouse mark is optional.
 - Creating records is limited to two rows.
-- When editing an existing record, the RFID Code field is pre-populated with its space-formatted value.
+- When editing a record, its values are loaded into the form.
 
 The Contact link in the header navigates to the contacts; the footer shows version `1.1.3`.
 
@@ -331,7 +330,7 @@ On error, the `data` property is omitted and replaced by `error`:
 | `status_code` | `integer` | Real HTTP status code (e.g. `200`, `400`, `404`, `502`). |
 | `message` | `string` | Uppercase standard HTTP reason phrase (e.g. `"OK"`, `"BAD REQUEST"`, `"NOT FOUND"`, `"BAD GATEWAY"`). |
 | `timestamp` | `string` | ISO 8601 UTC timestamp of the response. |
-| `data` | `object` | Present only on success. Shape varies by endpoint. |
+| `data` | `object` or `array` | Present on successful JSON responses. Shape varies by endpoint. |
 | `error` | `object` | Present only on failure. Always contains a `message` string. |
 
 > [!NOTE]
@@ -369,11 +368,13 @@ Authorization: Bearer <access_token>
 ```
 
 > [!IMPORTANT]
-> All EPC codes in responses are formatted with spaces between each byte pair (e.g. `"00 92 00 00 00 00 00 00 00 00 AC B7"`).
+> Inventory returns compact hexadecimal EPC values. The `/write` response formats `epc_code` with spaces between byte pairs.
+
+Reader and workflow parameters are sent in the query string, including for `POST` requests. Sample barcode create and update operations use JSON request bodies.
 
 ---
 
-### 1. Connect to RFID Device
+### 1. Connect to Reader
 
 Establishes a TCP connection to an RFID reader.
 
@@ -430,7 +431,7 @@ Establishes a TCP connection to an RFID reader.
 
 ---
 
-### 2. Disconnect
+### 2. Disconnect to Reader
 
 Disconnects the active RFID reader connection and removes it from the connection manager.
 
@@ -483,14 +484,14 @@ Disconnects the active RFID reader connection and removes it from the connection
 
 ### 3. Set Reader Power
 
-Sets the reader RF power. Power is passed to the native reader API as a byte; valid values depend on the reader model. Set `save=true` to persist it across power cycles.
+Sets the reader RF power. The API accepts `power` values from `0` to `255`; the reader model determines the supported operating range. Set `save=true` to persist the setting on the reader. The interactive console presents a number field from `0` to `30` and a Persist Setting switch.
 
 - **URL**: `POST /api/uhf/set-power`
-- **Query Parameters**: `connectionId` (required), `power` (0-255), `save` (optional, defaults to `false`).
+- **Query Parameters**: `connectionId` (required), `power` (required, `0`-`255`), `save` (optional, defaults to `false`).
 
 ---
 
-### 4. Inventory Tags
+### 4. Read Inventory Tags
 
 Runs a 500 ms inventory scan, stops the reader, and returns unique tag records found during that interval. Records are unique by the EPC+TID pair, so tags with the same EPC but different TIDs are returned separately. When a mask is active, the API scans normally and filters the returned records afterward. An empty `data` array can mean that no tags were detected or that no detected tags matched the active mask.
 
@@ -504,6 +505,10 @@ Each inventory tag object serializes properties in this order: `tid`, `epc`, `an
 
 ```json
 {
+  "success": true,
+  "status_code": 200,
+  "message": "OK",
+  "timestamp": "<response timestamp>",
   "data": [
     {
       "tid": "E28068942000502D4F99C4F6",
@@ -520,11 +525,11 @@ Each inventory tag object serializes properties in this order: `tid`, `epc`, `an
 
 ---
 
-### 5. Write Single EPC
+### 5. Write Single Tag
 
 Writes the provided 24-character hex EPC string to the RFID tag.
 
-The API sends one native write command without an inventory scan. If this connection has an active mask or designation, that selector is passed to the reader so nonmatching tags cannot be written. A mask can match multiple tags, while a single write command targets a tag selected by the reader; use a full EPC or unique TID value to narrow the selection. Without an active selector, the reader uses its native unfiltered write behavior.
+The API sends one native write command without first scanning inventory. If this connection has an active mask or designation, the selector is passed to the reader so tags that do not match are excluded. A selector may match multiple tags; one write command relies on the reader's tag-selection behavior. Use a complete EPC or unique TID mask to narrow the target. Without a selector, the reader uses its native unfiltered behavior.
 
 - **URL**: `POST /api/uhf/write`
 - **Query Parameters**:
@@ -575,7 +580,7 @@ The API sends one native write command without an inventory scan. If this connec
 
 ### 6. Set Tag Mask
 
-Sets an API-side inventory match using a memory bank (`1` EPC, `2` TID, `3` USER), byte start address, and hexadecimal data. The scan runs without a native reader filter; after the scan, the API keeps only records whose selected bank contains the exact specified bytes at that offset. A shorter data value acts as a prefix match. The setting replaces the previous mask or designation for this connection and is not persisted to the reader.
+Sets a per-connection match using a memory bank (`1` EPC, `2` TID, `3` USER), byte start address, and hexadecimal data. Inventory scans without a reader filter, then keeps only records whose selected bank contains the specified bytes at that offset. Shorter data values match prefixes. `/write` passes the active mask to the reader as a native selector. Setting a mask replaces the previous mask or designation; it is held in server memory for the connection and is not saved on the reader.
 
 - **URL**: `POST /api/uhf/mask`
 - **Query Parameters**: `connectionId`, `bank`, `startAddress`, and `data`.
@@ -588,24 +593,26 @@ Sets an API-side inventory match using a memory bank (`1` EPC, `2` TID, `3` USER
 | `2` | TID | TID begins at byte 0. |
 | `3` | USER | User memory begins at byte 0. |
 
-The `data` query value is hexadecimal bytes without separators. For example, `data=0092` with `bank=1&startAddress=4` matches EPC values beginning with `0092`. The complete EPC `0092000000000000AAC50000` is 12 bytes; using all 12 bytes matches that exact EPC.
+In the interactive console, selecting a memory bank fills the read-only start address automatically: `4` for EPC and `0` for TID or USER. Direct API requests must provide `startAddress` themselves.
+
+The `data` query value is hexadecimal bytes; spaces are stripped. For example, `data=0092` with `bank=1&startAddress=4` matches EPC values beginning with `0092`. The complete EPC `0092000000000000AAC50000` is 12 bytes; using all 12 bytes matches that complete EPC.
 
 Example: `POST /api/uhf/mask?connectionId={id}&bank=1&startAddress=4&data=0092000000000000AAC50000`
 
-Masks apply to this connection's inventory results and constrain the `/write` endpoint by passing the mask to the reader as a native write selector. They do not write to tag memory or persist a setting on the reader. A mask may match multiple tags; use a complete value or a unique TID selector to narrow the target.
+Masks filter this connection's inventory results and constrain `/write` through a native reader selector. Masks do not change tag memory or persist on the reader. A mask can match multiple tags; use a complete value or a unique TID selector to narrow the selection.
 
 ### 7. Clear Tag Mask
 
-Clears this connection's API-side inventory filter for the selected memory bank (`1` EPC by default). Use the same bank used to set the mask. After clearing it, inventory returns all detected tags again.
+Clears the active mask when `bank` matches the mask's bank (`1` EPC by default). After clearing it, inventory returns all detected tags again.
 
 - **URL**: `POST /api/uhf/unmask`
 - **Query Parameters**: `connectionId` and optional `bank` (defaults to `1`).
 
 Example: `POST /api/uhf/unmask?connectionId={id}&bank=1`
 
-### 8. Designate EPC Tag
+### 8. Designate Tag
 
-Convenience operation equivalent to setting a complete EPC match at bank `1`, byte address `4`. It designates that tag in inventory results, constrains `/write` to tags with that EPC, and replaces the previous mask or designation.
+Sets a complete EPC match at bank `1`, byte address `4`. It replaces the current mask or designation, filters inventory to matching EPCs, and passes the EPC selector to `/write`.
 
 - **URL**: `POST /api/uhf/designate`
 - **Query Parameters**: `connectionId` and `epcCode`.
@@ -797,7 +804,7 @@ The interactive console includes a **Database Management** card for listing, cre
 The console validates its form inputs in the browser before sending requests:
 
 - `barcode` is required; leading and trailing spaces are removed.
-- `rfid_code` must contain exactly 20 hexadecimal characters. The field auto-formats with space pairs as you type; spaces are stripped before submission.
+- `rfid_code` must contain exactly 20 hexadecimal characters.
 - `dem_mk` must contain exactly four binary digits (`0` or `1`).
 - `prod_mk` must be `Y` (produced) or `N` (not produced).
 - `inout_mk` may be empty, `A` (in stock), or `B` (out of stock).
@@ -811,7 +818,7 @@ The endpoints are secured by the same bearer token and role as the RFID endpoint
 | `PUT` | `/api/uhf/sample-barcode/{id}` | Update a record by ID. |
 | `DELETE` | `/api/uhf/sample-barcode/{id}` | Delete a record by ID. Returns `204 No Content`. |
 
-All create/update/delete responses follow the Unified Envelope Pattern. The `DELETE` endpoint returns `204 No Content` (no body) on success.
+Create and update return the Unified Envelope Pattern. `DELETE` returns `204 No Content` without a response body.
 
 | Method | Success response | Error responses |
 |---|---|---|

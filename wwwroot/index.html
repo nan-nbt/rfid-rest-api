@@ -792,7 +792,7 @@
       <div>
         <section class="card">
           <h2>Main Methods</h2>
-          <p class="muted">Reader connection and direct tag operations. POST operations use query parameters.</p>
+          <p class="muted">Reader connection and direct tag operations. Endpoint parameters are sent in the query string.</p>
           <div class="endpoint-list" id="main-endpoints"></div>
         </section>
         <section class="card notes">
@@ -819,7 +819,7 @@
           <div class="result-head">
             <h3>Database</h3><span class="status" id="table-status">Loading...</span>
           </div>
-          <p class="muted">Realtime of the <code class="code-highlight">sample_barcode</code> database table automatic refreshes every 5 seconds.</p>
+          <p class="muted">The <code class="code-highlight">sample_barcode</code> table refreshes every 5 seconds.</p>
           <div class="table-wrap">
             <table>
               <thead>
@@ -856,10 +856,10 @@
           <h3>Reader Operation Details</h3>
           <ul>
             <li><strong>Connection:</strong> Use the <code class="code-highlight">connectionId</code> returned by Connect for reader operations. Disconnect when finished.</li>
-            <li><strong>Inventory:</strong> Scans for 500 ms. Records are unique by EPC and TID; an active mask filters the returned records.</li>
-            <li><strong>Write:</strong> Sends one EPC write command. With a mask or designation active, the reader uses it to select matching tags. Without a selector, the reader uses its default write behavior. A complete EPC or unique TID mask narrows the target.</li>
-            <li><strong>Mask banks:</strong> Bank 1 is EPC, bank 2 is TID, and bank 3 is USER. The match data is hexadecimal; shorter values match a prefix.</li>
-            <li><strong>Start address:</strong> Measured in bytes and set automatically by the Memory Bank selection: EPC uses address 4; TID and USER use address 0.</li>
+            <li><strong>Inventory:</strong> Scans for 500 ms. Records are unique by the EPC/TID pair. EPC is compact hexadecimal; fields are ordered tid, epc, ant, rssi, pc, user, sensor. An active mask filters results.</li>
+            <li><strong>Write:</strong> Sends one EPC write command. An active mask or designation selects matching tags; without one, the reader uses its native unfiltered behavior. Use a complete EPC or unique TID mask to narrow the target.</li>
+            <li><strong>Mask banks:</strong> Bank 1 is EPC, bank 2 is TID, and bank 3 is USER. Match data is hexadecimal; spaces are stripped and shorter values match a prefix.</li>
+            <li><strong>Start address:</strong> Measured in bytes and set automatically by Memory Bank: EPC uses address 4 (after CRC and PC); TID and USER use address 0.</li>
             <li><strong>Mask and Designate:</strong> Either replaces the current selector. Designate selects a complete 24-character EPC. Unmask clears the selector for the same bank.</li>
             <li><strong>Power:</strong> Set RF power from 0 to 30 dBm. Turn on Persist Setting to save it on the reader.</li>
           </ul>

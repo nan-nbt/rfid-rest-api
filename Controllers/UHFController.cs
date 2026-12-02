@@ -151,7 +151,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status400BadRequest, "Power must be between 0 and 255.");
         }
 
-        if (!connection.Service.SetPower((byte)power, save))
+        if (!UhfService.SetPower((byte)power, save))
         {
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set reader power.");
         }

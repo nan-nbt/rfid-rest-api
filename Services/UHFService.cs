@@ -49,7 +49,7 @@ public class UhfService
         return false;
     }
 
-    public bool SetPower(byte power, bool save = false)
+    public static bool SetPower(byte power, bool save = false)
     {
         return UhfApi.SetPower(power, save);
     }
@@ -126,7 +126,7 @@ public class UhfService
             : tags.Where(MatchesTagMask).ToList();
     }
 
-    private bool ClearReaderFilters()
+    private static bool ClearReaderFilters()
     {
         return UhfApi.ClearFilter(1) &&
                UhfApi.ClearFilter(2) &&
