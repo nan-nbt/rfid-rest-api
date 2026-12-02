@@ -66,7 +66,7 @@ RFIDAPI is a .NET 9 ASP.NET Core Web API for UHF RFID readers on Windows x86. It
   - Static API console served from `wwwroot/index.html`, with separate cards for main RFID operations, custom workflows, responses, prerequisites, and database management.
   - Database Management requires a 20-character hexadecimal RFID code, a four-bit DEM mark, and a supported production mark.
   - Database tables refresh every five seconds while a bearer token is present. Clearing the token clears the displayed records and returns the database status to `Ready`.
-  - The navigation bar links to the Contact Information card. The page footer identifies this release as version `1.1.3`.
+  - The navigation bar links to the Contact Information card. The page footer identifies this release as version `1.2.0`.
 
 ---
 
@@ -290,7 +290,7 @@ The Database Management card supports listing, creating, editing, and deleting r
 - Creating records is limited to two rows.
 - When editing a record, its values are loaded into the form.
 
-The Contact link in the header navigates to the contacts; the footer shows version `1.1.3`.
+The Contact link in the header navigates to the contacts; the footer shows version `1.2.0`.
 
 ---
 
