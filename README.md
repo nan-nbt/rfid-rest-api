@@ -370,7 +370,7 @@ Authorization: Bearer <access_token>
 ```
 
 > [!IMPORTANT]
-> Inventory returns compact hexadecimal EPC values. The `/write` response formats `epc_code` with spaces between byte pairs.
+> Inventory and `/write` responses return compact hexadecimal EPC values in the `epc` field.
 
 Reader and workflow parameters are sent in the query string, including for `POST` requests. Sample barcode create and update operations use JSON request bodies.
 
@@ -491,6 +491,8 @@ Sets the reader RF power. The API accepts `power` values from `0` to `255`; the 
 - **URL**: `POST /api/uhf/set-power`
 - **Query Parameters**: `connectionId` (required), `power` (required, `0`-`255`), `save` (optional, defaults to `false`).
 
+The success response includes `data.power` followed by `data.message` (`Set reader power successful`).
+
 ---
 
 ### 4. Read Inventory Tags
@@ -546,7 +548,7 @@ The API sends one native write command without first scanning inventory. If this
   "message": "OK",
   "timestamp": "2026-11-06T01:55:03.1287280+00:00",
   "data": {
-    "epc_code": "00 92 00 00 00 00 00 00 00 00 AC B7",
+    "epc": "00920000000000000000ACB7",
     "message": "Tag write successful"
   }
 }
@@ -603,6 +605,8 @@ Example: `POST /api/uhf/mask?connectionId={id}&bank=1&startAddress=4&data=009200
 
 Masks filter this connection's inventory results and constrain `/write` through a native reader selector. Masks do not change tag memory or persist on the reader. A mask can match multiple tags; use a complete value or a unique TID selector to narrow the selection.
 
+The success response includes integer `data.memory_bank` (`1` = EPC, `2` = TID, `3` = USER) and compact hexadecimal `data.match_bytes` before `data.message` (`Tag mask successful`).
+
 ### 7. Clear Tag Mask
 
 Clears the active mask when `bank` matches the mask's bank (`1` EPC by default). After clearing it, inventory returns all detected tags again.
@@ -612,6 +616,8 @@ Clears the active mask when `bank` matches the mask's bank (`1` EPC by default).
 
 Example: `POST /api/uhf/unmask?connectionId={id}&bank=1`
 
+The success response includes integer `data.memory_bank` before `data.message` (`Tag mask clear successful`).
+
 ### 8. Designate Tag
 
 Sets a complete EPC match at bank `1`, byte address `4`. It replaces the current mask or designation, filters inventory to matching EPCs, and passes the EPC selector to `/write`.
@@ -620,6 +626,8 @@ Sets a complete EPC match at bank `1`, byte address `4`. It replaces the current
 - **Query Parameters**: `connectionId` and `epcCode`.
 
 Example: `POST /api/uhf/designate?connectionId={id}&epcCode=0092000000000000AAC50000`
+
+The success response includes `data.memory_bank: 1` and the compact hexadecimal EPC in `data.match_bytes` before `data.message` (`Tag designate successful`).
 
 ### 9. Production Scan
 

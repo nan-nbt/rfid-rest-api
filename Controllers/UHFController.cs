@@ -156,7 +156,11 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set reader power.");
         }
 
-        return OkResponse(new MessageData { Message = "Reader power updated" });
+        return OkResponse(new PowerData
+        {
+            Power = power,
+            Message = "Set reader power successful"
+        });
     }
 
     [HttpGet("inventory")]
@@ -202,11 +206,9 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status502BadGateway, Common.TAG_WRITE_FAILED);
         }
 
-        var formattedEpc = StringUtils.FormatEpcWithSpaces(normalizedEpc);
-
         return OkResponse(new TagOperationData
         {
-            EpcCode = formattedEpc,
+            Epc = normalizedEpc.ToUpperInvariant(),
             Message = "Tag write successful"
         });
     }
@@ -237,7 +239,12 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set tag mask.");
         }
 
-        return OkResponse(new MessageData { Message = "Tag mask set" });
+        return OkResponse(new MaskData
+        {
+            MemoryBank = bank,
+            MatchBytes = Convert.ToHexString(maskData),
+            Message = "Tag mask successful"
+        });
     }
 
     [HttpPost("unmask")]
@@ -260,7 +267,11 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to clear tag mask.");
         }
 
-        return OkResponse(new MessageData { Message = "Tag mask cleared" });
+        return OkResponse(new UnmaskData
+        {
+            MemoryBank = bank,
+            Message = "Tag mask clear successful"
+        });
     }
 
     [HttpPost("designate")]
@@ -284,7 +295,12 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to designate EPC tag.");
         }
 
-        return OkResponse(new MessageData { Message = "EPC tag designated" });
+        return OkResponse(new MaskData
+        {
+            MemoryBank = 1,
+            MatchBytes = normalizedEpc.ToUpperInvariant(),
+            Message = "Tag designate successful"
+        });
     }
 
     /**

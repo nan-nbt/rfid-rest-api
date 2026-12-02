@@ -138,7 +138,7 @@ Authorization: Bearer <access-token>
 
 ### Success response
 
-Return type: `CommonResult<MessageData>`. `data.message` is `Reader power updated`.
+Return type: `CommonResult<PowerData>`. `data.power` is the requested power and `data.message` is `Set reader power successful`.
 
 ```json
 {
@@ -147,7 +147,8 @@ Return type: `CommonResult<MessageData>`. `data.message` is `Reader power update
   "message": "OK",
   "timestamp": "<UTC timestamp>",
   "data": {
-    "message": "Reader power updated"
+    "power": 20,
+    "message": "Set reader power successful"
   }
 }
 ```
@@ -232,7 +233,7 @@ The API issues one native write command; it does not first inventory and then lo
 
 ### Success response
 
-Return type: `CommonResult<TagOperationData>`. `data.epc_code` is formatted with spaces between byte pairs, and `data.message` is `Tag write successful`.
+Return type: `CommonResult<TagOperationData>`. `data.epc` is the compact hexadecimal EPC, and `data.message` is `Tag write successful`.
 
 ```json
 {
@@ -241,7 +242,7 @@ Return type: `CommonResult<TagOperationData>`. `data.epc_code` is formatted with
   "message": "OK",
   "timestamp": "<UTC timestamp>",
   "data": {
-    "epc_code": "00 92 00 00 00 00 00 00 AA C5 00 00",
+    "epc": "0092000000000000AAC50000",
     "message": "Tag write successful"
   }
 }
@@ -291,7 +292,7 @@ POST /api/uhf/mask?connectionId=<connection-id>&bank=1&startAddress=4&data=00920
 
 ### Success response
 
-Return type: `CommonResult<MessageData>`. `data.message` is `Tag mask set`.
+Return type: `CommonResult<MaskData>`. `data.memory_bank` is the integer bank value (`1` = EPC, `2` = TID, `3` = USER); `data.match_bytes` is the compact hexadecimal match value.
 
 ```json
 {
@@ -300,7 +301,9 @@ Return type: `CommonResult<MessageData>`. `data.message` is `Tag mask set`.
   "message": "OK",
   "timestamp": "<UTC timestamp>",
   "data": {
-    "message": "Tag mask set"
+    "memory_bank": 1,
+    "match_bytes": "0092",
+    "message": "Tag mask successful"
   }
 }
 ```
@@ -335,7 +338,7 @@ Use bank `1` to clear a designation, because a designation is an EPC-bank mask. 
 
 ### Success response
 
-Return type: `CommonResult<MessageData>`. `data.message` is `Tag mask cleared`.
+Return type: `CommonResult<UnmaskData>`. `data.memory_bank` is the integer bank value (`1` = EPC, `2` = TID, `3` = USER). This response does not include match bytes.
 
 ```json
 {
@@ -344,7 +347,8 @@ Return type: `CommonResult<MessageData>`. `data.message` is `Tag mask cleared`.
   "message": "OK",
   "timestamp": "<UTC timestamp>",
   "data": {
-    "message": "Tag mask cleared"
+    "memory_bank": 1,
+    "message": "Tag mask clear successful"
   }
 }
 ```
@@ -379,7 +383,7 @@ Authorization: Bearer <access-token>
 
 ### Success response
 
-Return type: `CommonResult<MessageData>`. `data.message` is `EPC tag designated`.
+Return type: `CommonResult<MaskData>`. `data.memory_bank` is `1` (EPC), `data.match_bytes` is the compact hexadecimal EPC, and `data.message` is `Tag designate successful`.
 
 ```json
 {
@@ -388,7 +392,9 @@ Return type: `CommonResult<MessageData>`. `data.message` is `EPC tag designated`
   "message": "OK",
   "timestamp": "<UTC timestamp>",
   "data": {
-    "message": "EPC tag designated"
+    "memory_bank": 1,
+    "match_bytes": "0092000000000000AAC50000",
+    "message": "Tag designate successful"
   }
 }
 ```
