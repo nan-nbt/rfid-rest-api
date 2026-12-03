@@ -19,7 +19,7 @@ Version 1.2.0 | December 2026
 |---|---|---|---|
 | `GET` | `/api/uhf/connect` | Connect to reader | `ip`, `port` |
 | `GET` | `/api/uhf/disconnect` | Disconnect from reader | `connectionId` |
-| `POST` | `/api/uhf/set-power` | Set reader power | `connectionId`, `power` |
+| `POST` | `/api/uhf/power` | Set reader power | `connectionId`, `power` |
 | `GET` | `/api/uhf/inventory` | Read inventory tags | `connectionId` |
 | `POST` | `/api/uhf/write` | Write one EPC | `connectionId`, `epcCode` |
 | `POST` | `/api/uhf/mask` | Set tag mask | `connectionId`, `bank`, `startAddress`, `data` |
@@ -120,7 +120,7 @@ Return type: `CommonResult<DeviceConnectionData>`. The response includes the rea
 ### Request
 
 ```http
-POST /api/uhf/set-power?connectionId={connection-id}&power={value}&save={true-or-false}
+POST /api/uhf/power?connectionId={connection-id}&power={value}&save={true-or-false}
 ```
 
 | Parameter | Type | Required | Description |
@@ -132,7 +132,7 @@ POST /api/uhf/set-power?connectionId={connection-id}&power={value}&save={true-or
 ### Example
 
 ```http
-POST /api/uhf/set-power?connectionId=<connection-id>&power=20&save=false
+POST /api/uhf/power?connectionId=<connection-id>&power=20&save=false
 Authorization: Bearer <access-token>
 ```
 

@@ -970,7 +970,7 @@
       },
       {
         method: 'POST',
-        path: '/set-power',
+        path: '/power',
         title: 'Set reader power',
         desc: 'Set the reader RF power.',
         fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['power', 'RF Power (dBm)', '30', { type: 'number', min: 0, max: 30, step: 1 }], ['save', 'Persist Setting', '', { type: 'switch' }]]
@@ -1032,7 +1032,7 @@
         fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       }
     ];
-    const mainPaths = new Set(['/connect', '/disconnect', '/write', '/inventory', '/set-power', '/mask', '/unmask', '/designate']);
+    const mainPaths = new Set(['/connect', '/disconnect', '/write', '/inventory', '/power', '/mask', '/unmask', '/designate']);
 
     for (const [i, ep] of endpoints.entries()) {
       const endpointRoot = document.querySelector(mainPaths.has(ep.path) ? '#main-endpoints' : '#custom-endpoints');

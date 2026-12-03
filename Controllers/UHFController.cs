@@ -52,7 +52,7 @@ public class UhfController : ControllerBase
 
     /**
      * RFID main method
-     * @function {connect, disconnect, set-power, inventory, write, mask, unmask, designate}
+     * @function {connect, disconnect, power, inventory, write, mask, unmask, designate}
      */
     [HttpGet("connect")]
     public IActionResult Connect([FromQuery] string ip, [FromQuery] uint port)
@@ -136,8 +136,8 @@ public class UhfController : ControllerBase
         });
     }
 
-    [HttpPost("set-power")]
-    public IActionResult SetPower([FromQuery] string connectionId, [FromQuery] int power, [FromQuery] bool save = false)
+    [HttpPost("power")]
+    public IActionResult Power([FromQuery] string connectionId, [FromQuery] int power, [FromQuery] bool save = false)
     {
         var connection = _connectionManager.GetConnection(connectionId);
 

@@ -1,6 +1,16 @@
 @page {
   size: A4;
   margin: 17mm 16mm 19mm;
+
+  @bottom-center {
+    content: "Created by. Anan | PCM-IT";
+    color: #52636a;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 8pt;
+    line-height: 1;
+    text-align: right;
+    vertical-align: top;
+  }
 }
 
 html {
