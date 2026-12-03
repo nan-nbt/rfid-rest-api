@@ -488,7 +488,7 @@ Disconnects the active RFID reader connection and removes it from the connection
 
 Sets the reader RF power. The API accepts `power` values from `0` to `255`; the reader model determines the supported operating range. Set `save=true` to persist the setting on the reader. The interactive console presents a number field from `0` to `30` and a Persist Setting switch.
 
-- **URL**: `POST /api/uhf/set-power`
+- **URL**: `POST /api/uhf/power`
 - **Query Parameters**: `connectionId` (required), `power` (required, `0`-`255`), `save` (optional, defaults to `false`).
 
 The success response includes `data.power` followed by `data.message` (`Set reader power successful`).
