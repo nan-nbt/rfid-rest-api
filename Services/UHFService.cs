@@ -59,6 +59,16 @@ public class UhfService
         return UhfApi.TryGetPower(out var power) ? power : null;
     }
 
+    public static int[]? GetEnabledAntennas()
+    {
+        return UhfApi.TryGetEnabledAntennas(out var antennas) ? antennas : null;
+    }
+
+    public static bool SetEnabledAntennas(int[] antennas, bool save = false)
+    {
+        return UhfApi.SetEnabledAntennas(antennas, save);
+    }
+
     public bool SetMask(byte bank, int startAddress, byte[] data)
     {
         if (!ClearReaderFilters())

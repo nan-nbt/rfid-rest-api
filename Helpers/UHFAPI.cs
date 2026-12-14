@@ -22,6 +22,12 @@ public static class UhfApi
     private static extern int UHFGetPower(out byte uPower);
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int UHFSetANT(byte saveflag, byte[] status);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int UHFGetANT(byte[] status);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int UHFSetFilter(byte saveflag, byte bank, int startaddr, int datalen, byte[] databuf);
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
@@ -78,6 +84,34 @@ public static class UhfApi
     {
         var result = UHFGetPower(out power);
         return result == 0;
+    }
+
+    public static bool TryGetEnabledAntennas(out int[] antennas)
+    {
+        var status = new byte[2];
+        if (UHFGetANT(status) != 0)
+        {
+            antennas = [];
+            return false;
+        }
+
+        ushort mask = (ushort)((status[0] << 8) | status[1]);
+        antennas = Enumerable.Range(1, 16)
+            .Where(antenna => (mask & (1 << (antenna - 1))) != 0)
+            .ToArray();
+        return true;
+    }
+
+    public static bool SetEnabledAntennas(int[] antennas, bool save = false)
+    {
+        ushort mask = 0;
+        foreach (var antenna in antennas)
+        {
+            mask |= (ushort)(1 << (antenna - 1));
+        }
+
+        byte[] status = [(byte)(mask >> 8), (byte)(mask & 0xFF)];
+        return UHFSetANT(save ? (byte)1 : (byte)0, status) == 0;
     }
 
     public static bool ClearFilter(byte bank)

@@ -32,6 +32,15 @@ public class PowerData
     public string Message { get; set; } = string.Empty;
 }
 
+public class AntennaData
+{
+    [JsonPropertyName("antennas")]
+    public int[] Antennas { get; set; } = [];
+
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = string.Empty;
+}
+
 public class MaskData
 {
     [JsonPropertyName("memory_bank")]

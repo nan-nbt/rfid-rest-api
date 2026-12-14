@@ -186,6 +186,62 @@ public class UhfController : ControllerBase
         });
     }
 
+    [HttpGet("antenna")]
+    public IActionResult GetAntennas([FromQuery] string connectionId)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+        if (connection == null)
+        {
+            return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
+        }
+
+        var antennas = UhfService.GetEnabledAntennas();
+        if (antennas is null)
+        {
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to read reader antenna status.");
+        }
+
+        return OkResponse(new AntennaData
+        {
+            Antennas = antennas,
+            Message = "Read reader antenna status successful"
+        });
+    }
+
+    [HttpPost("antenna")]
+    public IActionResult SetAntennas(
+        [FromQuery] string connectionId,
+        [FromQuery] int[] antennas = null!,
+        [FromQuery] bool save = false)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+        if (connection == null)
+        {
+            return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
+        }
+
+        if (antennas is null)
+        {
+            antennas = [];
+        }
+
+        if (antennas.Length > 16 || antennas.Any(antenna => antenna is < 1 or > 16) || antennas.Distinct().Count() != antennas.Length)
+        {
+            return ErrorResponse(StatusCodes.Status400BadRequest, "Antennas must be unique antenna numbers between 1 and 16.");
+        }
+
+        if (!UhfService.SetEnabledAntennas(antennas, save))
+        {
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set reader antenna status.");
+        }
+
+        return OkResponse(new AntennaData
+        {
+            Antennas = antennas,
+            Message = "Set reader antenna status successful"
+        });
+    }
+
     [HttpGet("inventory")]
     public async Task<IActionResult> Inventory([FromQuery] string connectionId)
     {

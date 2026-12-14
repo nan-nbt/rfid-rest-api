@@ -984,6 +984,20 @@
       },
       {
         method: 'GET',
+        path: '/antenna',
+        title: 'Get enabled antennas',
+        desc: 'Read the enabled antenna numbers (1–16).',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
+      },
+      {
+        method: 'POST',
+        path: '/antenna',
+        title: 'Set enabled antennas',
+        desc: 'Enable the listed antenna numbers and disable the rest. Antennas must be unique values from 1 to 16.',
+        fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect'], ['antennas', 'Antenna Numbers (comma-separated; blank disables all)', '1,2,3'], ['save', 'Persist Setting', '', { type: 'switch' }]],
+      },
+      {
+        method: 'GET',
         path: '/inventory',
         title: 'Read inventory tags',
         desc: 'Scan for tags and return their available RFID data.',
@@ -1039,7 +1053,7 @@
         fields: [['connectionId', 'Connection ID', 'Auto-filled after /connect']]
       }
     ];
-    const mainPaths = new Set(['/connect', '/disconnect', '/write', '/inventory', '/power', '/mask', '/unmask', '/designate']);
+    const mainPaths = new Set(['/connect', '/disconnect', '/write', '/inventory', '/power', '/antenna', '/mask', '/unmask', '/designate']);
 
     for (const [i, ep] of endpoints.entries()) {
       const endpointRoot = document.querySelector(mainPaths.has(ep.path) ? '#main-endpoints' : '#custom-endpoints');
@@ -1272,7 +1286,10 @@
       const params = new URLSearchParams();
       const fields = details.querySelectorAll('[data-name]');
       fields.forEach(input => {
-        if (input.type === 'checkbox') {
+        if (input.dataset.name === 'antennas') {
+          const antennaValues = input.value.split(',').map(value => value.trim()).filter(Boolean);
+          antennaValues.forEach(value => params.append(input.dataset.name, value));
+        } else if (input.type === 'checkbox') {
           params.set(input.dataset.name, String(input.checked));
         } else if (input.value.trim()) {
           params.set(input.dataset.name, input.value.trim());

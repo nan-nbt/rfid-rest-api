@@ -99,6 +99,9 @@ Base route: /api/uhf. Except where noted, requests use query parameters and requ
 | GET /disconnect | connectionId | Close and remove the active session. |
 | POST /power | connectionId, power, optional save | Set reader power; API range is 0–255, reader support varies, and the console limits input to 0–30. save defaults to false. |
 | GET /power | connectionId | Read current reader power in dBm. |
+| GET /antenna | connectionId | Read enabled antenna numbers (1–16). |
+| POST /antenna | connectionId, optional repeated antennas, optional save | Set the enabled antenna numbers; the set replaces the existing selection. Antennas must be unique values from 1 to 16; omit antennas to disable all, and save defaults to false. |
+
 | GET /inventory | connectionId | Scan for 500 ms; returns unique EPC/TID pairs. |
 | POST /write | connectionId, epcCode | Write a 24-character hexadecimal EPC. Input spaces are stripped; the response uses compact epc. |
 | POST /mask | connectionId, bank, startAddress, data | Set a per-session memory-bank match. |
