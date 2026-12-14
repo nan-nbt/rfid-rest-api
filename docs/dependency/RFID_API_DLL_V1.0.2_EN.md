@@ -12,347 +12,43 @@
 
 ## Table of Contents
 
-- [1. Introduction 5](#_Toc31902)
-- [2. Operating Environment 5](#_Toc17319)
-- [3. General Principles : 5](#_Toc24083)
-- [ Log Management 5](#_Toc20587)
-- [ Precautions for use 5](#_Toc17402)
-- [ Return results 5](#_Toc6964)
-- [4. Interface Description 6](#_Toc2758)
-
-- [4.1 Interface call flow chart 6](#_Toc31621)
-
-- [4.2 Communication interface 7](#_Toc19798)
-
-- [ TCPConnect 7](#_Toc1127)
-
-- [ UsbOpen 7](#_Toc20376)
-
-- [ UsbClose 7](#_Toc31503)
-
-- [ ComOpen 7](#_Toc30458)
-
-- [ ComOpenWithBaud 7](#_Toc22521)
-
-- [ ClosePort 8](#_Toc1965)
-
-- [ LinkGetInfo 8](#_Toc19883)
-
-- [ LinkGetSelected 8](#_Toc21711)
-
-- [ LinkSelect 8](#_Toc27321)
-
-- [ LinkCloseAll 8](#_Toc17128)
-
-- [ SendBytes 9](#_Toc22724)
-
-- [ RecvBytes 9](#_Toc14185)
-
-- [ SetDisconnectCallback 9](#_Toc2178)
-
-- [4.3 UHF Interface 9](#_Toc9484)
-
-- [ UHFGetReaderVersion 9](#_Toc23326)
-
-- [ UHFGetSoftwareVersion 10](#_Toc9284)
-
-- [ UHFGetDeviceID 10](#_Toc7018)
-
-- [ UHFSetIp 10](#_Toc16417)
-
-- [ UHFGetIp 10](#_Toc28082)
-
-- [ UHFSetDestIp 10](#_Toc9038)
-
-- [ UHFGetDestIp 11](#_Toc21309)
-
-- [ UHFSetPower 11](#_Toc28186)
-
-- [ UHFSetAntennaPower 11](#_Toc1722)
-
-- [ UHFGetPower 11](#_Toc1446)
-
-- [ UHFGetAntennaPower 12](#_Toc24874)
-
-- [ UHFSetJumpFrequency 12](#_Toc28084)
-
-- [ UHFGetJumpFrequency 12](#_Toc13064)
-
-- [ UHFSetGen2 12](#_Toc2468)
-
-- [ UHFGetGen2 13](#_Toc7099)
-
-- [ UHFSetCW 14](#_Toc18081)
-
-- [ UHFGetCW 15](#_Toc31131)
-
-- [ UHFSetANT 15](#_Toc25)
-
-- [ UHFGetANT 15](#_Toc7947)
-
-- [ UHFSetRegion 15](#_Toc14566)
-
-- [ UHFGetRegion 15](#_Toc7540)
-
-- [ UHFGetTemperature 16](#_Toc22232)
-
-- [ UHFSetBeep 16](#_Toc15667)
-
-- [ UHFGetBeep 16](#_Toc15234)
-
-- [ UHFSetIOControl 16](#_Toc12710)
-
-- [ UHFGetIOControl 16](#_Toc11381)
-
-- [ UHFSetWorkMode 17](#_Toc21253)
-
-- [ UHFGetWorkMode 17](#_Toc20048)
-
-- [ UHFSetWorkModePara 17](#_Toc13229)
-
-- [ UHFGetWorkModePara 17](#_Toc20812)
-
-- [ UHFSetRFLink 18](#_Toc21757)
-
-- [ UHFGetRFLink 18](#_Toc9006)
-
-- [ UHFSetFastID 18](#_Toc8192)
-
-- [ UHFGetFastID 18](#_Toc22981)
-
-- [ UHFSetTagfocus 18](#_Toc10356)
-
-- [ UHFGetTagfocus 19](#_Toc25183)
-
-- [ UHFSetSoftReset 19](#_Toc13546)
-
-- [ UHFSetFilter 19](#_Toc9687)
-
-- [ UHFSetEPCTIDMode 19](#_Toc7447)
-
-- [ UHFGetEPCTIDMode 19](#_Toc3630)
-
-- [ UHFSetEPCTIDUSERMode 20](#_Toc22421)
-
-- [ UHFGetEPCTIDUSERMode 20](#_Toc459)
-
-- [ UHFSetDefaultMode 20](#_Toc6808)
-
-- [ UHFInventorySingle 20](#_Toc18900)
-
-- [ UHFInventory 20](#_Toc20328)
-
-- [ UHFInventoryById 21](#_Toc17475)
-
-- [ UHFInventoryTempTag 21](#_Toc22179)
-
-- [ UHFInventoryTempTag2 21](#_Toc1948)
-
-- [ UHFStopGet 21](#_Toc19346)
-
-- [ UHFStopById 21](#_Toc3450)
-
-- [ UHFGetTagData 22](#_Toc10004)
-
-- [ UHF\_ GetReceived \_EX 22](#_Toc25157)
-
-- [ UHF\_ GetTempTagReceived 23](#_Toc26343)
-
-- [ UHF\_GetTempTagReceived2 23](#_Toc3021)
-
-- [ UHFAuthenticate 23](#_Toc17511)
-
-- [ UHFAuthenticateCommon​​ 24](#_Toc9640)
-
-- [ UHFReadData 24](#_Toc7660)
-
-- [ UHFGetCalibrationData 24](#_Toc27003)
-
-- [ UHFGetCalibrationDataEX 25](#_Toc4207)
-
-- [ UHFGetSensorCode 25](#_Toc19099)
-
-- [ UHFGetOnChipRSSI 25](#_Toc27437)
-
-- [ UHFGetTempertureCode 26](#_Toc18345)
-
-- [ UHFGetOnChipRSSIAndTempCode 26](#_Toc13643)
-
-- [ UHFWriteData 26](#_Toc27156)
-
-- [ UHFWriteCalibrationData 27](#_Toc32215)
-
-- [ UHFLockTag 27](#_Toc27305)
-
-- [ UHFGBTagLock 27](#_Toc12439)
-
-- [ UHFKillTag 28](#_Toc27538)
-
-- [ UHFBlockWriteData 28](#_Toc16002)
-
-- [ UHFSetQT 29](#_Toc31611)
-
-- [ UHFGetQT 29](#_Toc7903)
-
-- [ UHFReadQT 29](#_Toc29368)
-
-- [ UHFWriteQT 30](#_Toc5711)
-
-- [ UHFBlockPermalock 30](#_Toc660)
-
-- [ UHFDeactivate 31](#_Toc23385)
-
-- [ UHFStartLogging 31](#_Toc20539)
-
-- [ UHFStopLogging 32](#_Toc11315)
-
-- [ UHFCheckOpMode 32](#_Toc32735)
-
-- [ UHFSetProtocolType 32](#_Toc18387)
-
-- [ UHFGetProtocolType 32](#_Toc31231)
-
-- [ UHFDwell 33](#_Toc3218)
-
-- [ UHF\_GetIdleMs 33](#_Toc17410)
-
-- [ UHF\_GetIdleMsById 33](#_Toc20714)
-
-- [4.4 Upgrading Equipment 33](#_Toc20093)
-
-- [ UHFJump2Boot 33](#_Toc28432)
-
-- [ UHFStartUpd 34](#_Toc28386)
-
-- [ UHF Updating 34](#_Toc637)
-
-- [ UHF\_ Upgrade 34](#_Toc10088)
-
-- [ UHFStopUpdate 34](#_Toc3748)
-
-- [4.5 High frequency card interface 34](#_Toc16481)
-
-- [ HFGetVer 34](#_Toc32656)
-
-- [ HFResetModule 34](#_Toc18414)
-
-- [ HFBuzzerWork 35](#_Toc24711)
-
-- [ HFSetVolume 35](#_Toc30550)
-
-- [ HFReadReg 35](#_Toc12294)
-
-- [ HFTurnOnRF 35](#_Toc29130)
-
-- [ HFTurnOffRF 35](#_Toc32630)
-
-- [ HFRequestTypeA 35](#_Toc23098)
-
-- [ HFAnticollTypeA 36](#_Toc2177)
-
-- [ HFSelectTypeA 36](#_Toc9253)
-
-- [ HFActivateTypeA 36](#_Toc30531)
-
-- [ HFHaltTypeA 36](#_Toc32637)
-
-- [ HFAuthentication 36](#_Toc18176)
-
-- [ HFReadBlock 37](#_Toc24847)
-
-- [ HFWriteBlock 37](#_Toc19850)
-
-- [ HFInitValue 37](#_Toc29397)
-
-- [ HFReadValue 37](#_Toc12977)
-
-- [ HFDecValue 38](#_Toc21522)
-
-- [ HFIncValue 38](#_Toc15489)
-
-- [ HFRestore 38](#_Toc3891)
-
-- [ HFTransfer 38](#_Toc24082)
-
-- [ HFUlAnticoll 38](#_Toc7106)
-
-- [ HFUlWrite 39](#_Toc9783)
-
-- [ HFResetTypeA 39](#_Toc13557)
-
-- [ HFRatsTypeA 39](#_Toc21590)
-
-- [ HFNtagGetVersion 39](#_Toc19742)
-
-- [ HFNtagAuth 40](#_Toc12381)
-
-- [ HFNtagRead 40](#_Toc13834)
-
-- [ HFNtagWrite 40](#_Toc17398)
-
-- [ HFHaltTypeB 40](#_Toc30152)
-
-- [ HFResetTypeB 40](#_Toc25666)
-
-- [ HFGetUidTypeB 41](#_Toc2296)
-
-- [ HFCpuCommand 41](#_Toc5781)
-
-- [ HF15693Inventory 41](#_Toc21998)
-
-- [ HF15693StayQuite 41](#_Toc3333)
-
-- [ HF15693Read 41](#_Toc16204)
-
-- [ HF15693Write 42](#_Toc15617)
-
-- [ HF15693LockBlock 42](#_Toc29878)
-
-- [ HF15693Select 42](#_Toc12231)
-
-- [ HF15693ResetReady 43](#_Toc14837)
-
-- [ HF15693GetSystemInfo 43](#_Toc889)
-
-- [ HF15693WriteAFI 43](#_Toc24629)
-
-- [ HF15693LockAFI 43](#_Toc2521)
-
-- [ HF15693WriteDsfid 44](#_Toc19022)
-
-- [ HF15693LockDSFID 44](#_Toc6654)
-
-- [ HF15693GetMultipleBlock 44](#_Toc23603)
-
-- [ HF15693TransferCmd 45](#_Toc5236)
-
-- [4.6 Contact IC card interface 45](#_Toc30462)
-
-- [ SmartCardInit 45](#_Toc21932)
-
-- [ SmartCardFree 45](#_Toc28207)
-
-- [ SmartCardReset 45](#_Toc28843)
-
-- [ SmartCardTransferCmd 46](#_Toc2077)
-
-- [4.7 Tools and Methods 46](#_Toc7243)
-
-- [ SetLogLevel 46](#_Toc27299)
-
-- [ SaveLogFile 46](#_Toc20381)
-
-- [ AESHandle 46](#_Toc7832)
-
-- [5. Error code definition: 47](#_Toc11810)
-
-- [6. Quick development reference code : 47](#_Toc26506)
-
-# Introduction
+- [Version History](#version-history)
+- [Introduction](#introduction)
+- [Operating Environment](#operating-environment)
+- [General Principles](#general-principles)
+  - [Log Management](#log-management)
+  - [Precautions for use](#precautions-for-use)
+  - [Return results](#return-results)
+- [Interface Description](#interface-description)
+  - [Interface Call Flow](#interface-call-flow)
+  - [Communication Interface](#communication-interface)
+    - [TCPConnect](#tcpconnect)
+    - [TCPDisconnect](#tcpdisconnect)
+    - [UsbOpen](#usbopen)
+    - [UsbClose](#usbclose)
+    - [ComOpen](#comopen)
+    - [ComOpenWithBaud](#comopenwithbaud)
+    - [ClosePort](#closeport)
+    - [LinkGetInfo](#linkgetinfo)
+    - [LinkGetSelected](#linkgetselected)
+    - [LinkSelect](#linkselect)
+    - [LinkCloseAll](#linkcloseall)
+    - [SendBytes](#sendbytes)
+    - [RecvBytes](#recvbytes)
+    - [SetDisconnectCallback](#setdisconnectcallback)
+  - [UHF Interface](#uhf-interface)
+- [Upgrading Equipment](#upgrading-equipment)
+- [High frequency card interface](#high-frequency-card-interface)
+- [Contact IC card interface](#contact-ic-card-interface)
+- [Tools and Methods](#tools-and-methods)
+- [Error Code Definition](#error-code-definition)
+- [Quick Development Reference Code](#quick-development-reference-code)
+
+## Introduction
 
 This document is used to explain the use of the related functions of the UHF DLL library file (UHFAPI.dll). Through this DLL library, users can easily write their own windows applications, connect to applicable functional devices through USB, TCP or serial port, support one-to-many links, and view the working status of the currently connected devices through the connection status query interface.
 
-# Operating Environment
+## Operating Environment
 
 Applicable operating system: Windows XP/7/8/10
 
@@ -360,7 +56,7 @@ Dependent dll files "hidapi.dll", "UHFAPI.dll"
 
 If you need to call the interface in a static environment, you also need to add the files " UHFAPI.lib ", " UHFAPI.h ", and " HFReader.h ".
 
-# General Principles
+## General Principles
 
 
 ### `Log Management`
@@ -379,9 +75,9 @@ During the continuous inventory of tags, the reader does not respond to other op
 
 Return values less than 0 are all error codes
 
-# Interface Description
+## Interface Description
 
-## Interface Call Flow
+### Interface Call Flow
 
 ![](data:image/png;base64...)
 
@@ -396,15 +92,15 @@ Interface Description: Use TCP to connect to the specified address port
 int TCPConnect( const char \* hostaddr, int hostport);
 ```
 
-parameter:
+**Parameters:**
 
 hostaddr [ in] : IP address
 
 hostport [ in] : port number, 0~ 65535
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+**Return:** 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
-TCPDisconnect
+### `TCPDisconnect`
 
 Interface Description: Disconnect TCP connection
 
@@ -425,7 +121,7 @@ int UsbOpen();
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code](#错误编码定义) [definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code](#error-code-definition) [definition](#error-code-definition)
 
 
 ### `UsbClose`
@@ -449,11 +145,11 @@ Interface Description: Use the default baud rate of 11 5200 to open the serial p
 int ComOpen( int port);
 ```
 
-parameter:
+**Parameters:**
 
 port [in]: The serial port number loaded by the serial port device, 0~N, such as: COM 8 serial port number is 8
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `ComOpenWithBaud`
@@ -464,13 +160,13 @@ Interface Description: Use custom baud rate to open the serial port device
 int ComOpenWithBaud( int port, int baudrate);
 ```
 
-parameter:
+**Parameters:**
 
 port [in]: The serial port number loaded by the serial port device, 0~N, such as: COM 8 serial port number is 8
 
 baudrate [ in ] : baud rate, such as: 9 600 , 1 9200 , 3 8400 , 5 7600 , 1 15200 , 2 30400. ....
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `ClosePort`
@@ -511,7 +207,7 @@ int LinkGetSelected();
 
 Parameters: None
 
-Returns: the id of the current activity, which is greater than or including 0. For other failures, refer to [the error code definition.](#错误编码定义)
+Returns: the id of the current activity, which is greater than or including 0. For other failures, refer to [the error code definition.](#error-code-definition)
 
 
 ### `LinkSelect`
@@ -522,11 +218,11 @@ Interface Description: Select the link with the specified ID as the current acti
 int LinkSelect( int id);
 ```
 
-parameter:
+**Parameters:**
 
 id [in] : obtained using LinkGetInfo interface, 0~ 635535
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `LinkCloseAll`
@@ -550,7 +246,7 @@ Interface Description: Send data to the currently connected device, and the data
 int SendBytes( const unsigned char \*sendBytes, int sendLen);
 ```
 
-parameter:
+**Parameters:**
 
 sendBytes [ in] : pointer address of the sent data
 
@@ -567,7 +263,7 @@ Interface description: Receive data from the currently connected device. The dat
 int RecvBytes( unsigned char \* recvBytes , int recvLen );
 ```
 
-parameter:
+**Parameters:**
 
 recvBytes [out ] : pointer address of received data
 
@@ -586,7 +282,7 @@ callback [out ] : callback function interface for disconnection
 
 id [ out ] : connection id (each connection will store a current connection id inside the API)
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 ## UHF Interface
 
@@ -599,11 +295,11 @@ Interface Description: Get the hardware version number
 int UHFGetReaderVersion( unsigned char \*version);
 ```
 
-parameter:
+**Parameters:**
 
 version[ out ] : length (1 byte) + version number
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetSoftwareVersion`
@@ -614,11 +310,11 @@ Interface Description: Get the UHF module software version number
 int UHFGetSoftwareVersion( unsigned char \*version);
 ```
 
-parameter:
+**Parameters:**
 
 version[ out ] : length (1 byte) + version number
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetDeviceID`
@@ -629,11 +325,11 @@ Interface Description: Get the UHF module software version number
 int UHFGetDeviceID( unsigned int \*id);
 ```
 
-parameter:
+**Parameters:**
 
 id [ out ] : module id number, 3 2 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetIp`
@@ -644,7 +340,7 @@ Interface Description: Set the local IP and port
 int UHFSetIp ( unsigned char \* ip , unsigned char \* port , unsigned char \*mask, unsigned char \*gate);
 ```
 
-parameter:
+**Parameters:**
 
 ip[ in] ：IP address, string, such as: "192.168.1.101"
 
@@ -654,7 +350,7 @@ mask [in] ：mask, 4Bytes
 
 gate [in] : Gateway, 4 Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetIp`
@@ -665,7 +361,7 @@ Interface Description: Read UHF host network information
 int UHFGetIp ( unsigned char \* ipbuf, unsigned char \*postbuf, unsigned char \*mask, unsigned char \*gate);
 ```
 
-parameter:
+**Parameters:**
 
 ip[out ] : IP address, string, such as: "192.168.1.101"
 
@@ -675,7 +371,7 @@ mask [ out ] ：mask, 4Bytes
 
 gate [ out ] : Gateway, 4 Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetDestIp`
@@ -686,13 +382,13 @@ Interface Description: Set the target address of the UHF device, which is used t
 int UHFSetDestIp ( unsigned char \* ip, unsigned char \* port );
 ```
 
-parameter:
+**Parameters:**
 
 ip[in ] : IP address, string, such as: "192.168.1.101"
 
 port [ in ] : port number, represented by a string, such as "5084"
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetDestIp`
@@ -703,13 +399,13 @@ Interface Description: Get the target address actively output by the UHF device
 int UHFGetDestIp ( unsigned char \* ip, unsigned char \* port );
 ```
 
-parameter:
+**Parameters:**
 
 ip[out ] : IP address, string, such as: "192.168.1.101"
 
 port [ out ] : port number, represented by a string, such as "5084"
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetPower`
@@ -720,13 +416,13 @@ Interface Description: Set the UHF antenna transmission power
 int UHFSetPower ( unsigned char save, unsigned char uPower);
 ```
 
-parameter:
+**Parameters:**
 
 save[in] : 1-save after power failure, 0-do not save after power failure
 
 uPower[in] ：Power (DB)
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetAntennaPower`
@@ -737,7 +433,7 @@ Interface Description: Set the transmit and receive power of the UHF specified a
 int UHFSetAntennaPower ( unsigned char save, unsigned char num, unsigned char read\_power, unsigned char write\_power);
 ```
 
-parameter:
+**Parameters:**
 
 save[in] : 1-save after power failure, 0-do not save after power failure
 
@@ -747,7 +443,7 @@ read\_power[in]: antenna receiving power (DB)
 
 write\_power[in]: antenna transmission power (DB)
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetPower`
@@ -758,11 +454,11 @@ Interface Description: Get UHF antenna power
 int UHFGetPower ( unsigned char \*uPower);
 ```
 
-parameter:
+**Parameters:**
 
 uPower[out] : Antenna power (DB), 8 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetAntennaPower`
@@ -773,13 +469,13 @@ Interface Description: Get the power of all UHF antennas
 int UHFGetAntennaPower ( unsigned char \* pPowerInfo , unsigned short \*nBytesReturned);
 ```
 
-parameter:
+**Parameters:**
 
 pPowerInfo [in] : Power configuration information of each antenna. The data format is {[antenna number (1 Byte) + read power (1 Byte) + write power (1 Byte) ], .... } . The length is 3\*N , where N is the number of antennas.
 
 nBytesReturned[in] : Length of power information, unit: Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetJumpFrequency`
@@ -790,13 +486,13 @@ Interface Description: Set the fixed frequency mode
 int UHFSetJumpFrequency( unsigned char nums, unsigned int \* frequencies );
 ```
 
-parameter:
+**Parameters:**
 
 nums[in] : number of fixed frequencies (currently only one frequency point is supported)
 
 frequencies [in] : frequency array, unit: KHz, such as: {920125,921250...... }
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetJumpFrequency`
@@ -807,11 +503,11 @@ Interface Description: Get the current fixed frequency status and fixed frequenc
 int UHFGetJumpFrequency( unsigned int \* frequencies );
 ```
 
-parameter:
+**Parameters:**
 
 Freqbuf[out] : frequencies[ 0] - the number of fixed frequencies, frequencies [1~N] frequency point array, such as: { 2 , 920125 , 921250 }
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetGen2`
@@ -822,7 +518,7 @@ Interface Description: Set Gen 2 parameters
 int UHFSetGen2 (unsigned char Target,unsigned char Action, unsigned char T,unsigned char Q, unsigned char StartQ,unsigned char MinQ, unsigned char MaxQ,unsigned char D,unsigned char C,unsigned char P, unsigned char Sel,unsigned char Session,unsigned char G,unsigned char LF);
 ```
 
-参数：
+**Parameters:**
 
 Target[in]：select 命令的 Target 参数，0-S0、1-S1、2-S2、3-S3、4-SL
 
@@ -864,7 +560,7 @@ G [in] : Target parameter of the query command, 0-A, 1-B
 
 LF [in] : Link Frequency settings: 0-40KHz, 1-160KHz, 2-200KHz, 3-250KHz, 4-300KHz, 5-320KHz, 6-400KHz, 7-640KHz
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetGen2`
@@ -875,7 +571,7 @@ Interface Description: Get the current Gen 2 parameter settings
 int UHFGetGen2 (unsigned char \*Target, unsigned char \*Action,unsigned char \*T,unsigned char \*Q, unsigned char \*StartQ,unsigned char \*MinQ, unsigned char \*MaxQ,unsigned char \*D, unsigned char \*Coding,unsigned char \*P, unsigned char \*Sel,unsigned char \*Session,unsigned char \*G,unsigned char \*LF);
 ```
 
-parameter:
+**Parameters:**
 
 Target[ out ] : Target parameter of the select command, 0-S0, 1-S1, 2-S2, 3-S3, 4-SL
 
@@ -917,7 +613,7 @@ G [ out ] : Target parameter of the query command, 0-A, 1-B
 
 LF [ out ] : Link Frequency settings: 0-40KHz, 1-160KHz, 2-200KHz, 3-250KHz, 4-300KHz, 5-320KHz, 6-400KHz, 7-640KHz
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetCW`
@@ -928,11 +624,11 @@ Interface Description: Continuous carrier setting
 int UHFSetCW( unsigned char enable );
 ```
 
-parameter:
+**Parameters:**
 
 enable [ in ] ：0-disable, 1-enable
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetCW`
@@ -943,11 +639,11 @@ Interface Description: Get continuous carrier settings
 int UHFGetCW( unsigned char \* enable );
 ```
 
-parameter:
+**Parameters:**
 
 enable [out] : 0-disable, 1-enable
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetANT`
@@ -958,13 +654,13 @@ Interface Description: Antenna switch settings
 int UHFSetANT( unsigned char save, unsigned char \*status);
 ```
 
-parameter:
+**Parameters:**
 
 save [ in] : 0-do not save after power failure, 1-save after power failure
 
 status[in] : 2Bytes, 16 bits , high byte first, bit[0~ 15] corresponds to antenna number 1~ 16 , 0-disabled, 1 -enabled
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetANT`
@@ -975,11 +671,11 @@ Interface Description: Get the antenna opening status
 int UHFGetANT( unsigned char \*status);
 ```
 
-parameter:
+**Parameters:**
 
 status [ out ] : 2Bytes, 16 bits , high byte first, bit [0~ 15] corresponds to antenna number 1~ 16 , 0-disabled, 1 -enabled
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetRegion`
@@ -990,13 +686,13 @@ Interface Description: Frequency band area settings
 int UHFSetRegion( unsigned char save, unsigned char region);
 ```
 
-parameter:
+**Parameters:**
 
 save[in] : 0-do not save after power failure, 1-save after power failure
 
 region[in]: frequency band region, 0x01- China 1 , 0x02 -China 2 , 0x04 -Europe, 0x08 -USA , 0x16 -Korea , 0x32 -Japan
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetRegion`
@@ -1007,11 +703,11 @@ Interface Description: Get frequency band area
 int UHFGetRegion( unsigned char \*region);
 ```
 
-parameter:
+**Parameters:**
 
 region [ out] : frequency band region, 1 Byte, 0x01- China 1 , 0x02 -China 2 , 0x04 -Europe , 0x08 -USA , 0x16 -Korea , 0x32 -Japan
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetTemperature`
@@ -1022,11 +718,11 @@ Interface Description: Get the temperature of the UHF module
 int UHFGetTemperature( unsigned int \*temperature);
 ```
 
-parameter:
+**Parameters:**
 
 temperature [ out] : Fahrenheit temperature, 3 2 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetBeep`
@@ -1037,11 +733,11 @@ Interface Description: Set the working mode of the UHF device buzzer
 int UHFSetBeep( unsigned char mode);
 ```
 
-parameter:
+**Parameters:**
 
 mode[in] : buzzer switch, 0-off, 1-on
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetBeep`
@@ -1052,11 +748,11 @@ Interface Description: Get the working mode of the UHF device buzzer
 int UHFGetBeep( unsigned char \* mode);
 ```
 
-parameter:
+**Parameters:**
 
 mode[ out ] ：1 Byte, buzzer switch, 0-off, 1-on
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetIOControl`
@@ -1067,7 +763,7 @@ Interface Description: Relay and IO Control Output Settings
 int UHFSetIOControl( unsigned char output1, unsigned char output2 , unsigned char outStatus);
 ```
 
-parameter:
+**Parameters:**
 
 output1 [ in] : GPO 0 status, 0- low level, 1- high level
 
@@ -1075,7 +771,7 @@ output2[in] : GPO 1 status, 0- low level, 1- high level
 
 outStatus[in] : 0-open, 1-closed
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetIOControl`
@@ -1086,11 +782,11 @@ Interface Description: Get the relay and IO control output status
 int UHFGetIOControl ( unsigned char \*statusData);
 ```
 
-parameter:
+**Parameters:**
 
 statusData [out ] : statusData[0], GPO 0 status, 0- low level, 1 high level, statusData [ 1] , GPO 1 status, 0- low level, 1 high level
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetWorkMode`
@@ -1101,11 +797,11 @@ Interface Description: Set the UHF working mode
 int UHFSetWorkMode ( unsigned char mode);
 ```
 
-parameter:
+**Parameters:**
 
 mode [in] : working mode, 0 - command mode, 1 - automatic working mode, 2 - trigger working mode
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetWorkMode`
@@ -1116,11 +812,11 @@ Interface Description: Get the UHF working mode
 int UHFGetWorkMode( unsigned char \* mode);
 ```
 
-parameter:
+**Parameters:**
 
 mode [ out ] : working mode, 1 Byte, 0 - command mode, 1 - automatic working mode, 2 - trigger working mode
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetWorkModePara`
@@ -1131,7 +827,7 @@ Interface Description: Set the UHF device trigger working mode
 int UHFSetWorkModePara( unsigned char \* para m );
 ```
 
-parameter:
+**Parameters:**
 
 param [in] : param[ 0]- IO trigger, 0x00 means trigger input 1, 0x01 means trigger input 2,
 
@@ -1141,7 +837,7 @@ param [3~4] : Trigger time interval, high byte first, unit - 10 milliseconds, th
 
 param [5] : Label output mode, 0x 00 - serial port output, 0x 01 - UDP output
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetWorkModePara`
@@ -1152,7 +848,7 @@ Interface Description: Get the trigger working mode of the UHF device
 int UHFGetWorkModePara( unsigned char \* para);
 ```
 
-parameter:
+**Parameters:**
 
 param [ out ] : param[ 0] - IO trigger, 0x 00 means trigger input 1, 0x 01 means trigger input 2,
 
@@ -1162,7 +858,7 @@ param [3~4] : Trigger time interval, high byte first, unit - 10 milliseconds, th
 
 param [5] : Label output mode, 0x 00 - serial port output, 0x 01 - UDP output
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetRFLink`
@@ -1173,13 +869,13 @@ Interface Description: Set the recommended RF link combination
 int UHFSetRFLink ( unsigned char save, unsigned char mode);
 ```
 
-parameter:
+**Parameters:**
 
 save [ in] ：save, 0-do not save when power off, 1-save when power off
 
 mode [ in] : 0 - DSB\_ASK/FM0/40KHZ , 1 - PR\_ASK/Miller4/250KHZ , 2 - PR\_ASK/Miller4/300KHZ , 3 - DSB\_ASK/FM0/400KHZ
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetRFLink`
@@ -1190,11 +886,11 @@ Interface Description: Get the recommended RF link combination status
 int UHFGetRFLink ( unsigned char \* mode );
 ```
 
-parameter:
+**Parameters:**
 
 mode [out ] : 1Byte, 0 - DSB\_ASK/FM0/40KHZ , 1 - PR\_ASK/Miller4/250KHZ , 2 - PR\_ASK/Miller4/300KHZ , 3 - DSB\_ASK/FM0/400KHZ
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetFastID`
@@ -1205,11 +901,11 @@ Set FastID
 int UHFSetFastID( unsigned char enable );
 ```
 
-parameter:
+**Parameters:**
 
 enable [in] : 0-disable, 1-enable
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetFastID`
@@ -1220,11 +916,11 @@ Interface Description: Get FastID switch status
 int UHFGetFastID( unsigned char \* enable );
 ```
 
-parameter:
+**Parameters:**
 
 enable [ out ] ：1 Byte, 0-disable, 1-enable
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetTagfocus`
@@ -1235,11 +931,11 @@ Interface Description: Set Tag Focus switch
 int UHFSetTagfocus( unsigned char enable );
 ```
 
-parameter:
+**Parameters:**
 
 enable [ in ] ： 0-disable, 1-enable
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetTagfocus`
@@ -1254,7 +950,7 @@ Interface Description: Set Tag Focus switch
 
 enable [ out ] ：1 Byte, 0-disable, 1-enable
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetSoftReset`
@@ -1267,7 +963,7 @@ int UHFSetSoftReset( void );
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetFilter`
@@ -1278,7 +974,7 @@ Interface Description: Set tag filtering configuration
 int UHFSetFilter( unsigned char save, unsigned char bank, unsigned int start A ddr, unsigned int data L en, unsigned char \* filterBuf );
 ```
 
-parameter:
+**Parameters:**
 
 save [ in] : 0 - do not save when power is off, 1: - save when power is off
 
@@ -1290,7 +986,7 @@ data L en [ in] : filter data length, unit - bit
 
 filterBuf[ in] : filter tag data, the length of the byte data (byte count \* 8 ) is not less than dataLen
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetEPCTIDMode`
@@ -1301,13 +997,13 @@ Interface Description: Set the format of the acquired data
 int UHFSetEPCTIDMode( unsigned char save, unsigned char mode);
 ```
 
-parameter:
+**Parameters:**
 
 save [ in] : 0-do not save after power failure, 1-save after power failure
 
 mode [ in] ：0-output EPC, 1-output EPC+TID, 2-output EPC+TID+USER
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetEPCTIDMode`
@@ -1318,11 +1014,11 @@ Interface Description: Get label output format
 int UHFGetEPCTIDMode( unsigned char \*mode);
 ```
 
-parameter:
+**Parameters:**
 
 mode [out] : 1 Byte, 0-output EPC, 1-output EPC+TID, 2-output EPC+TID+USER
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetEPCTIDUSERMode`
@@ -1333,7 +1029,7 @@ Interface Description: Get label output format
 int UHFSetEPCTIDUSERMode( unsigned char save, unsigned char mode , unsigned char userAddr , unsigned char userLen );
 ```
 
-parameter:
+**Parameters:**
 
 save [ in] : 0-do not save after power failure, 1-save after power failure
 
@@ -1343,7 +1039,7 @@ userAddr[ in] : The starting address of the User area, unit - word (1 6 bits)
 
 userLen[ in] : length of the user data to be read, unit - word (1 6 bits)
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetEPCTIDUSERMode`
@@ -1354,7 +1050,7 @@ Interface Description:
 int UHFGetEPCTIDUSERMode( unsigned char rev1, unsigned char rev2, unsigned char \* mode);
 ```
 
-parameter:
+**Parameters:**
 
 rev1 [ in] : retain data, pass in 0
 
@@ -1362,7 +1058,7 @@ rev2 [ in] : retain data, pass in 0
 
 mode [ out] ：3Bytes，mode[ 0]， 0-output EPC，1-output EPC+TID，2-output EPC+TID+USER ，mode[1] ，starting address of User area，unit-word (1 6 bits), mode[2]， length of read User data，unit-word (1 6 bits)
 
-Return: 3 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 3 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetDefaultMode`
@@ -1373,7 +1069,7 @@ Interface Description: UHF module restores factory settings
 int UHFSetDefaultMode();
 ```
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFInventorySingle`
@@ -1384,13 +1080,13 @@ Interface Description: Single read tag
 int UHFInventorySingle ( unsigned char \* rLen , unsigned char \* rData );
 ```
 
-parameter:
+**Parameters:**
 
 rLen [out] : 1 Byte, length of tag data
 
 rData [out] : Tag data, length is rLen[ 0]
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFInventory`
@@ -1403,7 +1099,7 @@ int UHFInventory();
 
 Parameters: None
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFInventoryById`
@@ -1416,7 +1112,7 @@ int UHFInventoryById( int id);
 
 Parameters: id[ in]: link id, 0~ 65535
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFInventoryTempTag`
@@ -1427,13 +1123,13 @@ Interface Description: Temperature label counting ( Calibration Data+ Sensor Cod
 int UHFInventoryTempTag ( unsigned char antNum, unsigned char \*powerValue);
 ```
 
-parameter:
+**Parameters:**
 
 antNum[in] ：antenna number
 
 powerValue[in] : power value, 2Bytes, high byte first, unit: dBm
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFInventoryTempTag2`
@@ -1444,13 +1140,13 @@ Interface Description: Temperature Tag Inventory ( On-Chip RSSI + Tempe Code )
 int UHFInventoryTempTag2 ( unsigned char antNum, unsigned char \*powerValue);
 ```
 
-parameter:
+**Parameters:**
 
 antNum[in] ：antenna number
 
 powerValue[in] : power value, 2Bytes, high byte first, unit: dBm
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFStopGet`
@@ -1463,7 +1159,7 @@ int UHFStopGet();
 
 Parameters: None
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFStopById`
@@ -1476,7 +1172,7 @@ int UHFStopById( int id);
 
 Parameters: id[ in]: link id, 0~ 65535
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetTagData`
@@ -1487,13 +1183,13 @@ Interface Description: Get the data of continuous inventory tags
 int UHFGetTagData( unsigned char \*tdata, int recvlen);
 ```
 
-parameter:
+**Parameters:**
 
 tdata[out] : tag data, length is a positive return value
 
 recvlen[in] : Maximum length of data that can be received
 
-Return: If it is greater than 0, it is the length of tdata . 0 means no data. For other failures, refer to [the definition of error codes.](#错误编码定义)
+Return: If it is greater than 0, it is the length of tdata . 0 means no data. For other failures, refer to [the definition of error codes.](#error-code-definition)
 
 If there is data, the data rules are as follows:
 
@@ -1542,7 +1238,7 @@ rLen: tag data length
 
 rData: tag data, length is rLen[ 0]
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 Remark:
 
@@ -1567,13 +1263,13 @@ Interface description: Get the data of the inventory temperature tag
 int UHF\_GetTempTagReceived( int \* tLen , unsigned char \* t Data);
 ```
 
-parameter:
+**Parameters:**
 
 tLen [out] : The length of the obtained tag data
 
 t Data[out] : Acquired tag data ( Calibration Data+ Sensor Code+ On-Chip RSSI+ Tempe Code )
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHF_GetTempTagReceived2`
@@ -1584,13 +1280,13 @@ Interface Description: Get the data of the temperature tag ( On-Chip RSSI + Temp
 int UHF\_GetTempTagReceived2( int \* tLen , unsigned char \* t Data);
 ```
 
-parameter:
+**Parameters:**
 
 tLen [out] : The length of the obtained tag data
 
 t Data[out] ：acquired tag data
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFAuthenticate`
@@ -1601,7 +1297,7 @@ Interface Description: Verify Tag
 int UHFAuthenticate (unsigned long password, unsigned char filterBank, unsigned short filterAddr, unsigned char \* filterData, unsigned short filterLen, unsigned char keyID, unsigned short tLen, unsigned char \*tData, unsigned short \*recvLen, unsigned char \*recvData);
 ```
 
-parameter:
+**Parameters:**
 
 password[in] : 32 bits verification password
 
@@ -1623,7 +1319,7 @@ recvLen : Output data length, unit - Byte
 
 recvData : output data, length is recvLen
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFAuthenticateCommon​​`
@@ -1634,7 +1330,7 @@ Interface Description: Verification tag for Impinj M775
 int UHFAuthenticateCommon (unsigned long password, unsigned char filterBank, unsigned short filterAddr, unsigned char \* filterData, unsigned short filterLen, unsigned char keyID, unsigned short tLen, unsigned char \*tData, unsigned short \*recvLen, unsigned char \*recvData);
 ```
 
-parameter:
+**Parameters:**
 
 password[in] : 32 bits verification password
 
@@ -1656,7 +1352,7 @@ recvLen : Output data length, unit - Byte
 
 recvData : output data, length is recvLen, Challenge (6Bytes) + Tag Shorted TID (8 Bytes) + Tag Response (8 Bytes)
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFReadData`
@@ -1667,7 +1363,7 @@ Interface Description: Read tag data area
 UHFReadData (unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData, unsigned char bank,unsigned int addr, unsigned int readLen, unsigned char\* readData, unsigned int\* nByesReturned);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -1689,7 +1385,7 @@ readData[out] : returned data
 
 nByesReturned[out] : Length of returned data, in bytes
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetCalibrationData`
@@ -1700,7 +1396,7 @@ Interface Description: Read Calibration data
 int UHFGetCalibrationData ( unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \* c\_data );
 ```
 
-parameter:
+**Parameters:**
 
 epc ：EPC number, 1 6 Bytes
 
@@ -1710,7 +1406,7 @@ powerValue: power value, 2Bytes, high byte first, unit - dBm
 
 c\_data: Calibration Data , 8Bytes
 
-Return: 8 (bytes) - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 8 (bytes) - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetCalibrationDataEX`
@@ -1721,7 +1417,7 @@ Interface Description: Read Calibration data. Different from the above method, y
 int UHFGetCalibrationDataEX ( unsigned char mode, unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \*data );
 ```
 
-parameter:
+**Parameters:**
 
 mode[in] : Function word (determined by the label )
 
@@ -1733,7 +1429,7 @@ powerValue [in] : power value, 2Bytes, high byte first, unit - dBm
 
 c\_data [out] : Calibration Data , 8Bytes
 
-Return: 8 (bytes) - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 8 (bytes) - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetSensorCode`
@@ -1744,7 +1440,7 @@ Interface Description: Read Sensor code
 int UHFGetSensorCode ( unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \* sensorCode);
 ```
 
-parameter:
+**Parameters:**
 
 epc[in] ：EPC number, 1 6 Bytes
 
@@ -1754,7 +1450,7 @@ powerValue [in] : power value, 2Bytes, high byte first, unit - dBm
 
 sensorCode [ out] : sensor code , 2 Bytes
 
-Return: sensor code length, should be 2 , for other failures refer to [error code definition](#错误编码定义)
+Return: sensor code length, should be 2 , for other failures refer to [error code definition](#error-code-definition)
 
 
 ### `UHFGetOnChipRSSI`
@@ -1765,7 +1461,7 @@ Interface Description: Read On-Chip RSSI
 int UHFGetOnChipRSSI ( unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \* rssi );
 ```
 
-parameter:
+**Parameters:**
 
 epc[in] ：EPC number, 1 6 Bytes
 
@@ -1775,7 +1471,7 @@ powerValue [in] : power value, 2Bytes, high byte first, unit - dBm
 
 rssi[ out] ：On-Chip RSSI, 2 Bytes
 
-Back: On-Chip RSSI Length, should be 2 , for other failures refer to [the error code definition](#错误编码定义)
+Back: On-Chip RSSI Length, should be 2 , for other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetTempertureCode`
@@ -1786,7 +1482,7 @@ Interface Description: Read Temperature Code
 int UHFGetTempertureCode ( unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \* code );
 ```
 
-parameter:
+**Parameters:**
 
 epc[in] ：EPC number, 1 6 Bytes
 
@@ -1796,7 +1492,7 @@ powerValue [in] : power value, 2Bytes, high byte first, unit - dBm
 
 code [ out] ：Temperature Code, 2 Bytes
 
-Return: Temperature Code Length, should be 2 , for other failures refer to [the error code definition](#错误编码定义)
+Return: Temperature Code Length, should be 2 , for other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetOnChipRSSIAndTempCode`
@@ -1807,7 +1503,7 @@ Interface Description: Read On -Chip RSSI and Temperature Code
 int UHFGetOnChipRSSIAndTempCode ( unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \* rssiCode );
 ```
 
-parameter:
+**Parameters:**
 
 epc[in] ：EPC number, 1 6 Bytes
 
@@ -1817,7 +1513,7 @@ powerValue [in] : power value, 2Bytes, high byte first, unit - dBm
 
 rssiCode[ out] :On -Chip RSSI + Temperature Code, 2 Bytes
 
-Return: RSSI +Code Length, should be 4 , for other failures refer to [the error code definition](#错误编码定义)
+Return: RSSI +Code Length, should be 4 , for other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFWriteData`
@@ -1828,7 +1524,7 @@ Interface Description: Write data to the specified area of the tag
 int UHFWriteData (unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData, unsigned char bank,unsigned int addr, unsigned char writeLen,unsigned char \*writeData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -1848,7 +1544,7 @@ write Len[in] : length of data to be written
 
 writeData [ in ] : data to be written
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFWriteCalibrationData`
@@ -1859,7 +1555,7 @@ Interface Description: Write Calibration data
 int UHFWriteCalibrationData ( unsigned char \*epc, unsigned char antNum, unsigned char \*powerValue, unsigned char \* c\_ data );
 ```
 
-parameter:
+**Parameters:**
 
 epc[in] ：EPC number, 1 6 Bytes
 
@@ -1869,7 +1565,7 @@ powerValue [in] : power value, 2Bytes, high byte first, unit - dBm
 
 c\_data [in] : Calibration Data , 8Bytes
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFLockTag`
@@ -1880,7 +1576,7 @@ Interface Description: LOCK label
 bool UHFLockTag( unsigned char \* uAccessPwd, unsigned char filterBank, unsigned int filterAddr , unsigned int filterLen, unsigned char \*filterData, unsigned char \*lockbuf);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -1894,7 +1590,7 @@ filterData[in] : Filtered data
 
 lock Config[in] : 3 Bytes, high byte first, 0~ 9 bits are Action bits, 10 ~ 19 bits are Mask bits
 
-Return: true - success, otherwise refer to [the error code definition for failure](#错误编码定义)
+Return: true - success, otherwise refer to [the error code definition for failure](#error-code-definition)
 
 
 ### `UHFGBTagLock`
@@ -1905,7 +1601,7 @@ Return: true - success, otherwise refer to [the error code definition for failur
 int UHFGBTagLock(unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData, unsigned char memory, unsigned char config, unsigned char action);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -1929,7 +1625,7 @@ Configuration storage area attributes: 0x00 - readable and writable , 0x01 - rea
 
 Configure security mode: 0x00 - reserved , 0x01 - no authentication required , 0x02 - authentication required , no secure communication required , 0x03 - authentication required, secure communication required
 
-Return: true - success, otherwise refer to [the error code definition for failure](#错误编码定义)
+Return: true - success, otherwise refer to [the error code definition for failure](#error-code-definition)
 
 
 ### `UHFKillTag`
@@ -1940,7 +1636,7 @@ Interface Description: Kill Tag
 int UHFKillTag( unsigned char \* uAccessPwd, unsigned char filterBank, unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -1952,7 +1648,7 @@ filterLen [in] : Length of filtered data, unit - bit
 
 filterData[in] : Filtered data
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFBlockWriteData`
@@ -1963,7 +1659,7 @@ Interface Description: Write tags in blocks
 int UHFBlockWriteData (unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterStartaddr, unsigned int filterLen, unsigned char \*filterData, unsigned char bank,unsigned int addr, unsigned int writeLen,unsigned char \* writeData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -1983,7 +1679,7 @@ writeLen [in] : length of data to be written
 
 writeData [ in ] : data to be written
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFSetQT`
@@ -1994,7 +1690,7 @@ Interface Description: Set QT command parameters
 int UHFSetQT ( unsigned char \* uAccessPwd, unsigned char filterBank, unsigned int filterAddr, unsigned int filterLen , unsigned char \*filterData, unsigned char QTData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -2008,7 +1704,7 @@ filterData[in] : Filtered data
 
 QTData [ in] : Bit 0 indicates close range control, 0-disabled, 1-enabled, bit 1 is 0 to enable private memory map, bit 1 is 1 to enable public memory map, other bits reserved
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetQT`
@@ -2019,7 +1715,7 @@ Interface Description: Get QT parameters
 int UHFGetQT ( unsigned char \* uAccessPwd, unsigned char filterBank, unsigned int filterAddr, unsigned int filterLen , unsigned char \*filterData, unsigned char \*QTData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -2033,7 +1729,7 @@ filterData[in] : Filtered data
 
 QTData [out ] : 1 Byte, bit 0 indicates close range control, 0-disabled, 1-enabled, bit 1 is 0 to enable private memory map, bit 1 is 1 to enable public memory map, other bits reserved
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFReadQT`
@@ -2044,7 +1740,7 @@ Interface description: QT read tag operation
 int UHFReadQT(unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData, unsigned char QTData,unsigned char bank,unsigned int addr, unsigned char readLen, unsigned char \*readData,unsigned char \*nBytesReturned);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -2068,7 +1764,7 @@ readData[out] : returned data
 
 nByesReturned[out] : Length of returned data, in bytes
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFWriteQT`
@@ -2079,7 +1775,7 @@ Interface Description: QT tag write operation
 int UHFWriteQT(unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData, unsigned char QTData,unsigned char bank,unsigned int addr, unsigned char writeLen,unsigned char \*writeData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -2101,7 +1797,7 @@ writeLen [in] : length of data to be written
 
 writeData [ in ] : data to be written
 
-Return: 0 - success, otherwise refer to [the error code definition for failure](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition for failure](#error-code-definition)
 
 
 ### `UHFBlockPermalock`
@@ -2112,7 +1808,7 @@ Interface Description: Permanent lock tag
 int UHFBlockPermalock(unsigned char\* uAccessPwd, unsigned char filterBank,unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData, unsigned char readLock,unsigned char bank,unsigned int addr, unsigned char lockRange,unsigned char \*uMaskData);
 ```
 
-parameter:
+**Parameters:**
 
 uAccessPwd[in] : Tag access password: 4Bytes, high byte first
 
@@ -2134,7 +1830,7 @@ lock Range [in] : locked block range, unit is 1 6 blocks
 
 uMaskData [ in] : Block mask data, high bit first, two bytes, 16 bits corresponding to 16 blocks selected or not
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFDeactivate`
@@ -2145,7 +1841,7 @@ Interface Description: Activate or deactivate EM 4124 tag
 int UHFDeactivate ( unsigned int cmd, unsigned char \* uAccessPwd, unsigned char filterBank, unsigned int filterAddr, unsigned int filterLen, unsigned char \*filterData);
 ```
 
-parameter:
+**Parameters:**
 
 cmd[in]: ? ?
 
@@ -2159,7 +1855,7 @@ filterLen [in] : Length of filtered data, unit - bit
 
 filterData[in] : Filtered data
 
-Return: 0 - success, otherwise refer to [the error code definition for failure](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition for failure](#error-code-definition)
 
 
 ### `UHFStartLogging`
@@ -2170,7 +1866,7 @@ Interface Description: Start reading temperature tags
 int UHFStartLogging (unsigned char mask\_bank, unsigned short mask\_addr, unsigned short mask\_len, unsigned char \*mask\_data, float min\_temp, float max\_temp, unsigned short work\_delay, unsigned short work\_interval);
 ```
 
-参数：
+**Parameters:**
 
 mask\_bank [ in] : Mask data area, 1-EPC , 2-TID, 3-User
 
@@ -2188,7 +1884,7 @@ work\_time [ in] : Continuous working time at the start of each cycle, in millis
 
 work\_interval [ in] : The duration of each work cycle, in milliseconds
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFStopLogging`
@@ -2199,7 +1895,7 @@ Interface Description: Stop reading temperature tags
 int UHFStopLogging ( unsigned char mask\_bank, unsigned short mask\_addr, unsigned short mask\_len, unsigned char \*mask\_data, unsigned long password);
 ```
 
-parameter:
+**Parameters:**
 
 mask\_bank [ in] : Mask data area, 1-EPC , 2-TID, 3-User
 
@@ -2211,7 +1907,7 @@ mask\_data [ in] ：Mask data
 
 password [ in] : access password, 3 2 bits
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFCheckOpMode`
@@ -2222,7 +1918,7 @@ Interface Description: Read the temperature of the current temperature tag
 int UHFCheckOpMode ( unsigned char mask\_bank, unsigned short mask\_addr, unsigned short mask\_len, unsigned char \*mask\_data);
 ```
 
-parameter:
+**Parameters:**
 
 mask\_bank [ in] : Mask data area, 1-EPC , 2-TID, 3-User
 
@@ -2232,7 +1928,7 @@ mask\_len [ in] ：mask length, unit - bit
 
 mask\_data [ in] ：Mask data
 
-Return: If it is greater than 0, it is the label temperature. For other failures, refer to [the definition of error codes.](#错误编码定义)
+Return: If it is greater than 0, it is the label temperature. For other failures, refer to [the definition of error codes.](#error-code-definition)
 
 
 ### `UHFSetProtocolType`
@@ -2243,11 +1939,11 @@ Interface Description: Set the UHF protocol type
 int UHFSetProtocolType( unsigned char type);
 ```
 
-parameter:
+**Parameters:**
 
 type [in] : protocol type, 0-ISO 18000 - 6 C, 1-GB/T 29768 national standard protocol, 2-GJB 7377.1
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFGetProtocolType`
@@ -2258,11 +1954,11 @@ Interface Description: Get the protocol type
 int UHFGetProtocolType ( unsigned char \*type);
 ```
 
-parameter:
+**Parameters:**
 
 type [ out ] ：1Byte, protocol type, 0-ISO 18000-6 C protocol, 1-GB/T 29768 national standard protocol, 2-GJB 7377.1 national military standard protocol
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFDwell`
@@ -2273,13 +1969,13 @@ Interface description: UHF tag DWELL
 int UHFDwell ( unsigned int dwell, unsigned int count);
 ```
 
-parameter:
+**Parameters:**
 
 dwell: DWELL mode
 
 count: number of times
 
-Return: 0 - success, otherwise refer to [the error code definition](#错误编码定义)
+Return: 0 - success, otherwise refer to [the error code definition](#error-code-definition)
 
 
 ### `UHF_GetIdleMs`
@@ -2320,11 +2016,11 @@ Interface Description: Enter the bootloader and prepare to upgrade the firmware
 int UHFJump2Boot( unsigned char flag);
 ```
 
-parameter:
+**Parameters:**
 
 flag[ in]:
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFStartUpd`
@@ -2337,7 +2033,7 @@ int UHFStartUpd();
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHF Updating`
@@ -2348,11 +2044,11 @@ Interface Description: Import firmware data, fixed length of 64 Bytes
 int UHFUpdating( unsigned char \*buf);
 ```
 
-parameter:
+**Parameters:**
 
 buf [in] : imported data pointer address, fixed 6 4 bytes
 
-return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+**Return:** 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHF_ Upgrade`
@@ -2363,13 +2059,13 @@ Interface Description: Import firmware data, fixed length of 64 Bytes
 int UHF\_Upgrade( const unsigned char \*buf, unsigned short length);
 ```
 
-parameter:
+**Parameters:**
 
 buf [in] : imported data pointer address
 
 length [in] : length of the imported data
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `UHFStopUpdate`
@@ -2395,13 +2091,13 @@ Interface Description: Get the version of the high-frequency module
 int HFGetVer( char \*pcVer, unsigned char \*pcVerLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcVer[out] : version number, string
 
 pcVerLen[out] : Version number character length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFResetModule`
@@ -2425,9 +2121,9 @@ Interface Description: Turn on the high-frequency module buzzer
 int HFBuzzerWork( int ms);
 ```
 
-Parameter: ms[in] : continuous working time, unit - milliseconds
+**Parameters:** ms[in] : continuous working time, unit - milliseconds
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFSetVolume`
@@ -2438,11 +2134,11 @@ Interface Description: Set the volume of the high-frequency module
 int HFSetVolume( int vol);
 ```
 
-parameter:
+**Parameters:**
 
 vol [in] : volume, 0~ 4095 , the larger the value, the louder the sound
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFReadReg`
@@ -2453,13 +2149,13 @@ Interface Description: Read the high-frequency module register status
 int HFReadReg( unsigned char reg\_addr, unsigned char \*val);
 ```
 
-parameter:
+**Parameters:**
 
 reg\_addr[in] ：Register address
 
 val [out] : Returned register value, 1 Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFTurnOnRF`
@@ -2472,7 +2168,7 @@ int HFTurnOnRF( void );
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFTurnOffRF`
@@ -2485,7 +2181,7 @@ int HFTurnOffRF( void );
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFRequestTypeA`
@@ -2496,13 +2192,13 @@ Interface description: card search, applicable to 1 4443 A protocol
 int HFRequestTypeA( int cMode, unsigned char \*pcCardType);
 ```
 
-parameter:
+**Parameters:**
 
 cMode [in] : 0x 26 - find cards in idle state, 0x 52 - find all sensed cards
 
 pcCardType[out] : Card type, 2 Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFAnticollTypeA`
@@ -2513,13 +2209,13 @@ Interface Description: Anticoll 14443 A card
 int HFAnticollTypeA( unsigned char \*pcSnr, unsigned char \*pcSnrLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcS nr [ out] : Unique serial number of the card
 
 pcSnrLen[out] : 1 Byte, pcSnr length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFSelectTypeA`
@@ -2530,11 +2226,11 @@ Interface Description: Select 1 4443 A card
 int HFSelectTypeA( unsigned char \*SAK);
 ```
 
-parameter:
+**Parameters:**
 
 SAK: Card type after selection, 1 Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFActivateTypeA`
@@ -2545,13 +2241,13 @@ Interface Description: Activate 1 4443 A card
 int HFActivateTypeA( int cMode, unsigned char \*pcATQA);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : 0x 26 - find cards in idle state, 0x 52 - find all sensed cards
 
 pcATQA [out] : card type (2 bytes) + uid length (1 byte) + uid (n bytes) + selection type (1 byte)
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFHaltTypeA`
@@ -2564,7 +2260,7 @@ int HFHaltTypeA( void );
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFAuthentication`
@@ -2575,7 +2271,7 @@ Interface Description: Verify Mifare 1 card key, such as S50, S70 card
 int HFAuthentication( unsigned char cMode, unsigned char cBlock, unsigned char \*pcKey);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : 0x 60 - verify the key of area A, 0x 61 - verify the key of area B
 
@@ -2583,7 +2279,7 @@ cBlock[in] : Block address, such as S50 0 ~ 63
 
 pcKey[in] : key, 6Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFReadBlock`
@@ -2594,13 +2290,13 @@ Return: 0 - success, other failures refer to [the error code definition](#错误
 int HFReadBlock( unsigned char cBlock, unsigned char \*bdata);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock: block address, such as S50 0~63
 
 bdata : read data, 16Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFWriteBlock`
@@ -2611,13 +2307,13 @@ Return: 0 - success, other failures refer to [the error code definition](#错误
 int HFWriteBlock( unsigned char cBlock, unsigned char \*pcBlockData);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock [in] ：Block address
 
 pcBlockData [in] : data to be written into the block, 16Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFInitValue`
@@ -2628,13 +2324,13 @@ Interface Description: Initialize the electronic wallet
 int HFInitValue( unsigned char cBlock, unsigned long lValue);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock [ in] : block address
 
 lValue [ in] : initial value, 3 2 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFReadValue`
@@ -2645,13 +2341,13 @@ Interface Description: Read the balance of the electronic wallet
 int HFReadValue( unsigned char cBlock, unsigned long \*plValue);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock [ in] : block address
 
 plValue [ in] : balance, 3 2 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFDecValue`
@@ -2662,7 +2358,7 @@ Interface Description: Electronic wallet deduction
 int HFDecValue( unsigned char blockValue, unsigned char blockResult, unsigned long value);
 ```
 
-parameter:
+**Parameters:**
 
 blockValue [ in] : initial block address
 
@@ -2670,7 +2366,7 @@ blockResult [ in] : target block address, the block address where the deduction 
 
 value [ in] : deduction amount, 3 2 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFIncValue`
@@ -2687,7 +2383,7 @@ blockResult [ in] : target block address, the block address where the recharge r
 
 value [ in] : recharge amount, 3 2 bits
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFRestore`
@@ -2698,11 +2394,11 @@ Interface Description: Restore the balance in the e-wallet
 int HFRestore( unsigned char cBlock);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock [ in] : Wallet block address
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFTransfer`
@@ -2713,11 +2409,11 @@ Interface Description: Convert e-wallet
 int HFTransfer( unsigned char cBlock);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock [ in] : Wallet block address
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFUlAnticoll`
@@ -2728,13 +2424,13 @@ Interface Description: Get Ulight tag SN
 int HFUlAnticoll( unsigned char \*pcSnr, unsigned char \*pcSnrLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcSnr [ out] : SN number
 
 pcSnrLen [ out] : SN length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFUlWrite`
@@ -2745,7 +2441,7 @@ Interface Description: Write Ulight tag
 int HFUlWrite( unsigned char cBlock, unsigned char \*pcWriteData, unsigned char cWriteLen);
 ```
 
-parameter:
+**Parameters:**
 
 cBlock[in] ：block address
 
@@ -2753,7 +2449,7 @@ pcWriteData[in] : write data
 
 cWriteLen[in] : length of the written data, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFResetTypeA`
@@ -2764,7 +2460,7 @@ Interface Description: Reset TypeA card
 int HFResetTypeA( unsigned char \*cardType, unsigned char \*pcUid, unsigned char \*cUidLen, unsigned char \*pcATR, unsigned char \*pcATRLen);
 ```
 
-parameter:
+**Parameters:**
 
 cardType[out] : card type, 2Bytes
 
@@ -2776,7 +2472,7 @@ pcATR[out] : reset information
 
 pcATRLen[out] : Reset information length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFRatsTypeA`
@@ -2787,13 +2483,13 @@ Interface Description: Reset the awakened 1 4443 A CPU Card
 int HFRatsTypeA( unsigned char \*pcATR, unsigned char \*pcATRLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcATR[out] : reset information
 
 pcATRLen[out] : Reset information length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFNtagGetVersion`
@@ -2804,13 +2500,13 @@ Interface Description: Get NTAG version information
 int HFNtagGetVersion( unsigned char \*version, unsigned char \*vLen);
 ```
 
-parameter:
+**Parameters:**
 
 version[out] : Tag version
 
 vLen[out] : Version information length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFNtagAuth`
@@ -2821,11 +2517,11 @@ Interface Description: Verify NTAG tag key
 int HFNtagAuth( unsigned char \*password);
 ```
 
-parameter:
+**Parameters:**
 
 password[in] : tag key, 4Bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFNtagRead`
@@ -2836,7 +2532,7 @@ Interface description: Read the sector data of the NTAG tag, read 4 sectors each
 int HFNtagRead( unsigned char sector, unsigned char \*pdata, unsigned char \*dataLen);
 ```
 
-parameter:
+**Parameters:**
 
 sector [in] : starting sector number, 0~N
 
@@ -2844,7 +2540,7 @@ pdata [out] : data to be read
 
 dataLen [out] : length of the data to be read, in bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFNtagWrite`
@@ -2855,13 +2551,13 @@ Interface Description: Write a sector to NTAG
 int HFNtagWrite( unsigned char sector, unsigned char \*pdata);
 ```
 
-parameter:
+**Parameters:**
 
 sector [in] : sector number, 0~N
 
 pdata [in] : data to be written, 4 bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFHaltTypeB`
@@ -2874,7 +2570,7 @@ int HFHaltTypeB( void );
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFResetTypeB`
@@ -2885,13 +2581,13 @@ Interface Description: Reset Type B card
 int HFResetTypeB( unsigned char \*pcInfo, unsigned char \*pcInfoLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcInfo [out] : Reset information of Type B card
 
 pcInfoLen [out] : Reset information length, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFGetUidTypeB`
@@ -2902,13 +2598,13 @@ Interface Description: Get the UID of the second generation Chinese resident ID 
 int HFGetUidTypeB( unsigned char \*pcUid, unsigned char \*cUidLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcUid[out] : ID card physical number uid
 
 cUidLen[out] : length of uid data, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HFCpuCommand`
@@ -2919,7 +2615,7 @@ Interface description: non-contact CPU card command interaction, applicable to T
 int HFCpuCommand( unsigned char \*pcInCos, unsigned char cInLen, unsigned char \*pcOutCos, unsigned char \*pcOutLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcInCos[in] : command data sent
 
@@ -2929,7 +2625,7 @@ pcOutCos[out] : Returned result data
 
 pcOutLen[out] : length of the returned data, in bytes
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693Inventory`
@@ -2940,7 +2636,7 @@ Interface Description: Inventory 1 5693 card
 int HF15693Inventory( unsigned char cMode, unsigned char AFI, unsigned char \*pcData, unsigned char \*dataLen);
 ```
 
-parameter:
+**Parameters:**
 
 cMode [in] : Inventory mode, value range 0~ 3
 
@@ -2950,7 +2646,7 @@ pcData [out] : card number
 
 dataLen [out] : 1 Byte, length of the card number, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693StayQuite`
@@ -2963,7 +2659,7 @@ int HF15693StayQuite( void );
 
 Parameters: None
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693Read`
@@ -2974,7 +2670,7 @@ Interface description: read 1 5693 card
 int HF15693Read( unsigned char cMode, unsigned char \*pcUid, int cUidLen, int iStartBlock, int cBlockNum, unsigned char \*pData, unsigned char \*pDataLen);
 ```
 
-parameter:
+**Parameters:**
 
 cMode [in] : Read mode, value 0~ 10
 
@@ -2990,7 +2686,7 @@ pData [out] : read data
 
 pDataLen [out] : length of the read data, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693Write`
@@ -3001,7 +2697,7 @@ Interface description: Write 1 5693 card
 int HF15693Write( unsigned char cMode, unsigned char \*pcUid, int cUidLen, int iStartBlock, int cBlockNum, unsigned char \*pwData, unsigned char wLen);
 ```
 
-parameter:
+**Parameters:**
 
 cMode [in] : write mode, value range 0~ 10
 
@@ -3017,7 +2713,7 @@ pwData[in] : data to be written
 
 wLen[in] : length of the written data, unit-Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693LockBlock`
@@ -3028,7 +2724,7 @@ Interface Description: Lock 1 5693 card area
 int HF15693LockBlock( unsigned char cMode, unsigned char \*pcUid, unsigned char cUidLen, int iStartBlock, unsigned char cBlockNum);
 ```
 
-parameter:
+**Parameters:**
 
 cMode [in] : write mode, value range 0~ 10
 
@@ -3040,7 +2736,7 @@ iStartBlock[in] ：block address
 
 cBlockNum [in] : Block number
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693Select`
@@ -3051,13 +2747,13 @@ Interface description: Select 1 5693 card and get card information
 int HF15693Select( unsigned char \*pcInfo, unsigned char \*pcInfoLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcInfo[out] : card information
 
 pcInfoLen[out] : Card information length, 1 Byte, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693ResetReady`
@@ -3072,7 +2768,7 @@ pcInfo[out] : card information
 
 pcInfoLen[out] : Card information length, 1 Byte, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693GetSystemInfo`
@@ -3083,7 +2779,7 @@ Interface description: Get 1 5693 card system information
 int HF15693GetSystemInfo( unsigned char cMode, unsigned char \*pcUid, unsigned char cUidLen, unsigned char \*pcInfo, unsigned char \*pcInfoLen);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : mode, value range 0~ 9
 
@@ -3095,7 +2791,7 @@ pcInfo[out] : card system information
 
 pcInfoLen[out] : Card information length, 1 Byte, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693WriteAFI`
@@ -3106,7 +2802,7 @@ Interface description: Write 1 5693 card AFI
 int HF15693WriteAFI( unsigned char cMode, unsigned char \*pcUid, int cUidLen, unsigned char cAFI);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : mode, value range 0~ 9
 
@@ -3116,7 +2812,7 @@ cUidLen[in] : uid length
 
 cAFI[ in ] ：AFI value
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693LockAFI`
@@ -3127,7 +2823,7 @@ Interface Description: Lock 1 5693 AFI
 int HF15693LockAFI( unsigned char cMode, unsigned char \*pcUid, unsigned char cUidLen);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : mode, value range 0~ 9
 
@@ -3135,7 +2831,7 @@ pcUid[in] ：uid data
 
 cUidLen[in] : uid length
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693WriteDsfid`
@@ -3146,7 +2842,7 @@ Interface description: Write 15693 card DSFID
 int HF15693WriteDsfid( unsigned char cMode, unsigned char \*pcUid, unsigned char cUidLen, unsigned char cDSFID);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : mode, value range 0~ 9
 
@@ -3156,7 +2852,7 @@ cUidLen[in] : uid length
 
 cDSFID[in] ：DSFID value
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693LockDSFID`
@@ -3167,7 +2863,7 @@ Interface Description: Lock the value of DSFID
 int HF15693LockDSFID( unsigned char cMode, unsigned char \*pcUid, unsigned char cUidLen);
 ```
 
-parameter:
+**Parameters:**
 
 cMode[in] : mode, value range 0~ 9
 
@@ -3175,7 +2871,7 @@ pcUid[in] ：uid data
 
 cUidLen[in] : uid length
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693GetMultipleBlock`
@@ -3186,7 +2882,7 @@ Interface description: read data of multiple blocks of 1 5693 card
 int HF15693GetMultipleBlock(unsigned char cMode, unsigned char \*pcUid, unsigned char cUidLen, int iStartBlock, unsigned char cBlockNum, unsigned char \*pcData, unsigned char \*pcDataLen);
 ```
 
-参数：
+**Parameters:**
 
 cMode[in]：模式，取值0~9
 
@@ -3202,7 +2898,7 @@ pcData[out] : the data read
 
 pcDataLen[out] : 1 Byte, length of the returned data, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `HF15693TransferCmd`
@@ -3213,7 +2909,7 @@ Interface description: Use command interaction for 1 5693 card
 int HF15693TransferCmd( unsigned char \*pcInCmd, unsigned char c In Len, unsigned char \*pcOutCmd, unsigned char \*pcOutLen);
 ```
 
-parameter:
+**Parameters:**
 
 pcInCmd[in] : Send command
 
@@ -3223,7 +2919,7 @@ pcOutCmd[out] : receive command
 
 pcOutLen[out] : Receive command length, 1 Byte, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 ## Contact IC card interface
 
@@ -3236,11 +2932,11 @@ Interface Description: Initialize the card slot, used for contact CPU card or PS
 int SmartCardInit( unsigned char cSlotNum);
 ```
 
-parameter:
+**Parameters:**
 
 cSlotNum[in] : Card slot number, such as R 1 0-contact CPU card, 1-PSAM card
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `SmartCardFree`
@@ -3251,11 +2947,11 @@ Interface Description: Release the card slot, called after use
 int SmartCardFree( unsigned char cSlotNum);
 ```
 
-parameter:
+**Parameters:**
 
 cSlotNum[in] : Card slot number, such as R 1 0-contact CPU card, 1-PSAM card
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `SmartCardReset`
@@ -3272,7 +2968,7 @@ pcATR[out] : reset information
 
 pcATRLen[out] : length of reset information, 1 Byte, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 
 ### `SmartCardTransferCmd`
@@ -3283,7 +2979,7 @@ Interface Description: Contact card or PSAM card execution command
 int SmartCardTransferCmd( unsigned char cSlotNum, unsigned char \*pcInCmd, unsigned char c In Len, unsigned char \*pcOutCmd, unsigned char \*pcOutLen);
 ```
 
-parameter:
+**Parameters:**
 
 cSlotNum[in] : Card slot number
 
@@ -3295,7 +2991,7 @@ pcOutCmd[out] : Return command
 
 pcOutLen[out] : Returns the length of the command, 1 Byte, unit - Byte
 
-Return: 0 - success, other failures refer to [the error code definition](#错误编码定义)
+Return: 0 - success, other failures refer to [the error code definition](#error-code-definition)
 
 ## Tools and Methods
 
@@ -3308,7 +3004,7 @@ Interface Description: Set the debug information output level, no output by defa
 void SetLogLevel( int level);
 ```
 
-parameter:
+**Parameters:**
 
 level [in] ：output level, 0 - no output, 1 - output fatal log, 2 - output error log, 3 - output basic log, 4 - output detailed log, the higher the level, the more detailed the output, the default is 0, no output
 
@@ -3323,7 +3019,7 @@ Interface Description: Save the log file, the file name is named after the date 
 void SaveLogFile( int save);
 ```
 
-parameter:
+**Parameters:**
 
 save [in] ：save tag
 
@@ -3338,7 +3034,7 @@ Interface Description: AES encryption
 int AESHandle( unsigned char isEnc, unsigned char \*key, unsigned short keylen, unsigned char \*buf, unsigned long inLen);
 ```
 
-parameter:
+**Parameters:**
 
 isEnc[in] : 0-decryption, 1-encryption
 
@@ -3352,7 +3048,7 @@ inLen[in] : length of buffer , must be 1 6 \* N, where N is a natural number gre
 
 Return: The length of the encrypted and decrypted data. If it is less than or equal to 0, an error occurs.
 
-# Error Code Definition
+## Error Code Definition
 
 |  |  |  |
 | --- | --- | --- |
@@ -3375,7 +3071,7 @@ Return: The length of the encrypted and decrypted data. If it is less than or eq
 | - 3 | ERR\_15693\_GET\_INFO​ | to obtain 1 5693 card information |
 | - 4 | ERR\_ INVALID\_RETURN | The returned data format is incorrect |
 
-# Quick Development Reference Code
+## Quick Development Reference Code
 
 public class Test
 
