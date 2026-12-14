@@ -1,6 +1,6 @@
 # RFIDAPI Main Methods API Guide
 
-**UHF reader connection, inventory, EPC writing, and tag selection**  
+**UHF reader connection, inventory, antenna and power control, EPC writing, and tag selection**  
 Version 1.2.0 | December 2026
 
 ## General information
@@ -22,7 +22,7 @@ Version 1.2.0 | December 2026
 | `POST` | `/api/uhf/power` | Set reader power | `connectionId`, `power` |
 | `GET` | `/api/uhf/power` | Read current reader power | `connectionId` |
 | `GET` | `/api/uhf/antenna` | Read enabled antennas | `connectionId` |
-| `POST` | `/api/uhf/antenna` | Set enabled antennas | `connectionId`, `antennas`, optional `save` |
+| `POST` | `/api/uhf/antenna` | Set enabled antennas | `connectionId`; optional repeated `antennas`, optional `save` |
 | `GET` | `/api/uhf/inventory` | Read inventory tags | `connectionId` |
 | `POST` | `/api/uhf/write` | Write one EPC | `connectionId`, `epcCode` |
 | `POST` | `/api/uhf/mask` | Set tag mask | `connectionId`, `bank`, `startAddress`, `data` |

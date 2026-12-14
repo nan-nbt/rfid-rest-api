@@ -1,12 +1,12 @@
 # RFIDAPI
 
-RFIDAPI is a .NET 9 ASP.NET Core API for Windows x86 UHF RFID readers. It provides reader operations, production and warehouse workflows, and sample-barcode management.
+RFIDAPI is a .NET 10 ASP.NET Core API for Windows x86 UHF RFID readers. It provides reader operations, production and warehouse workflows, and sample-barcode management.
 
-See the [main methods API guide (PDF)](docs/user/RFIDAPI_User_Guide.pdf) or its [Markdown source](docs/user/RFIDAPI_User_Guide.md) for complete endpoint details.
+See the [main methods API guide](docs/user/RFIDAPI_User_Guide.md) and [IIS deployment guide](docs/deployment/RFIDAPI_IIS_LAN_Deployment_Guide.md) for current documentation.
 
 ## Requirements
 
-- .NET 9 SDK
+- .NET 10 SDK
 - Windows x86-compatible runtime; the native reader DLLs are 32-bit
 - PostgreSQL database with a sample_barcode table
 - IAM / Keycloak issuer and a client with the default-roles-service role
@@ -99,8 +99,8 @@ Base route: /api/uhf. Except where noted, requests use query parameters and requ
 | GET /disconnect | connectionId | Close and remove the active session. |
 | POST /power | connectionId, power, optional save | Set reader power; API range is 0–255, reader support varies, and the console limits input to 0–30. save defaults to false. |
 | GET /power | connectionId | Read current reader power in dBm. |
-| GET /antenna | connectionId | Read enabled antenna numbers (1–16). |
-| POST /antenna | connectionId, optional repeated antennas, optional save | Set the enabled antenna numbers; the set replaces the existing selection. Antennas must be unique values from 1 to 16; omit antennas to disable all, and save defaults to false. |
+| GET /antenna | connectionId | Read enabled antenna numbers (1–16). The result is an array of enabled antenna numbers. |
+| POST /antenna | connectionId, optional repeated antennas, optional save | Set the enabled antenna numbers; the set replaces the existing selection. Omit antennas to disable all; otherwise provide unique values from 1 to 16. save defaults to false. |
 
 | GET /inventory | connectionId | Scan for 500 ms; returns unique EPC/TID pairs. |
 | POST /write | connectionId, epcCode | Write a 24-character hexadecimal EPC. Input spaces are stripped; the response uses compact epc. |
