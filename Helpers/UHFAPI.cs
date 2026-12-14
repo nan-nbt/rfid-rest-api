@@ -19,6 +19,9 @@ public static class UhfApi
     private static extern int UHFSetPower(byte saveflag, byte uPower);
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int UHFGetPower(out byte uPower);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int UHFSetFilter(byte saveflag, byte bank, int startaddr, int datalen, byte[] databuf);
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
@@ -69,6 +72,12 @@ public static class UhfApi
     public static bool SetPower(byte power, bool save = false)
     {
         return UHFSetPower(save ? (byte)1 : (byte)0, power) == 0;
+    }
+
+    public static bool TryGetPower(out byte power)
+    {
+        var result = UHFGetPower(out power);
+        return result == 0;
     }
 
     public static bool ClearFilter(byte bank)

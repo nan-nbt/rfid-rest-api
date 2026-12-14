@@ -98,6 +98,7 @@ Base route: /api/uhf. Except where noted, requests use query parameters and requ
 | GET /connect | ip, port | Connect to a reader; returns device_address and connection_id. |
 | GET /disconnect | connectionId | Close and remove the active session. |
 | POST /power | connectionId, power, optional save | Set reader power; API range is 0–255, reader support varies, and the console limits input to 0–30. save defaults to false. |
+| GET /power | connectionId | Read current reader power in dBm. |
 | GET /inventory | connectionId | Scan for 500 ms; returns unique EPC/TID pairs. |
 | POST /write | connectionId, epcCode | Write a 24-character hexadecimal EPC. Input spaces are stripped; the response uses compact epc. |
 | POST /mask | connectionId, bank, startAddress, data | Set a per-session memory-bank match. |

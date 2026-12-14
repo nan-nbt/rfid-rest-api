@@ -136,6 +136,29 @@ public class UhfController : ControllerBase
         });
     }
 
+    [HttpGet("power")]
+    public IActionResult GetPower([FromQuery] string connectionId)
+    {
+        var connection = _connectionManager.GetConnection(connectionId);
+
+        if (connection == null)
+        {
+            return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
+        }
+
+        var power = UhfService.GetPower();
+        if (power is null)
+        {
+            return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to read reader power.");
+        }
+
+        return OkResponse(new PowerData
+        {
+            Power = power.Value,
+            Message = "Read reader power successful"
+        });
+    }
+
     [HttpPost("power")]
     public IActionResult Power([FromQuery] string connectionId, [FromQuery] int power, [FromQuery] bool save = false)
     {

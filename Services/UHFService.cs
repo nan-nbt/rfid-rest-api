@@ -54,6 +54,11 @@ public class UhfService
         return UhfApi.SetPower(power, save);
     }
 
+    public static byte? GetPower()
+    {
+        return UhfApi.TryGetPower(out var power) ? power : null;
+    }
+
     public bool SetMask(byte bank, int startAddress, byte[] data)
     {
         if (!ClearReaderFilters())

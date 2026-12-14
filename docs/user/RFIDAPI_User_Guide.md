@@ -20,6 +20,7 @@ Version 1.2.0 | December 2026
 | `GET` | `/api/uhf/connect` | Connect to reader | `ip`, `port` |
 | `GET` | `/api/uhf/disconnect` | Disconnect from reader | `connectionId` |
 | `POST` | `/api/uhf/power` | Set reader power | `connectionId`, `power` |
+| `GET` | `/api/uhf/power` | Read current reader power | `connectionId` |
 | `GET` | `/api/uhf/inventory` | Read inventory tags | `connectionId` |
 | `POST` | `/api/uhf/write` | Write one EPC | `connectionId`, `epcCode` |
 | `POST` | `/api/uhf/mask` | Set tag mask | `connectionId`, `bank`, `startAddress`, `data` |
@@ -115,7 +116,48 @@ Return type: `CommonResult<DeviceConnectionData>`. The response includes the rea
 - `404 Not Found`: The connection ID is unknown.
 - `502 Bad Gateway`: The API could not disconnect from the reader.
 
-## 3. Set reader power
+## 3. Read reader power
+
+### Request
+
+```http
+GET /api/uhf/power?connectionId={connection-id}
+```
+
+| Parameter | Type | Required | Description |
+|---|---|---:|---|
+| `connectionId` | String | Yes | Active reader session ID. |
+
+### Example
+
+```http
+GET /api/uhf/power?connectionId=<connection-id>
+Authorization: Bearer <access-token>
+```
+
+### Success response
+
+Return type: `CommonResult<PowerData>`. `data.power` is the current reader power in dBm and `data.message` is `Read reader power successful`.
+
+```json
+{
+  "success": true,
+  "status_code": 200,
+  "message": "OK",
+  "timestamp": "<UTC timestamp>",
+  "data": {
+    "power": 12,
+    "message": "Read reader power successful"
+  }
+}
+```
+
+### Errors
+
+- `404 Not Found`: The connection ID is unknown.
+- `502 Bad Gateway`: The reader did not return its current power.
+
+## 4. Set reader power
 
 ### Request
 
@@ -159,7 +201,7 @@ Return type: `CommonResult<PowerData>`. `data.power` is the requested power and 
 - `404 Not Found`: The connection ID is unknown.
 - `502 Bad Gateway`: The reader rejected the power change.
 
-## 4. Read inventory tags
+## 5. Read inventory tags
 
 ### Request
 
@@ -209,7 +251,7 @@ Return type: `CommonResult<List<UhfTagInfo>>`. EPC values are compact hexadecima
 - `404 Not Found`: The connection ID is unknown.
 - `502 Bad Gateway`: The reader could not start an inventory scan.
 
-## 5. Write one EPC
+## 6. Write one EPC
 
 ### Request
 
@@ -254,7 +296,7 @@ Return type: `CommonResult<TagOperationData>`. `data.epc` is the compact hexadec
 - `404 Not Found`: The connection ID is unknown.
 - `502 Bad Gateway`: The reader did not complete the write.
 
-## 6. Set tag mask
+## 7. Set tag mask
 
 ### Request
 
@@ -314,7 +356,7 @@ Return type: `CommonResult<MaskData>`. `data.memory_bank` is the integer bank va
 - `404 Not Found`: The connection ID is unknown.
 - `502 Bad Gateway`: The API could not set the mask.
 
-## 7. Clear tag mask
+## 8. Clear tag mask
 
 ### Request
 
@@ -359,7 +401,7 @@ Return type: `CommonResult<UnmaskData>`. `data.memory_bank` is the integer bank 
 - `404 Not Found`: The connection ID is unknown.
 - `502 Bad Gateway`: The API could not clear the mask.
 
-## 8. Designate tag
+## 9. Designate tag
 
 ### Request
 
