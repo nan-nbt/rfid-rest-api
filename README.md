@@ -2,7 +2,7 @@
 
 RFIDAPI is a .NET 9 ASP.NET Core API for Windows x86 UHF RFID readers. It provides reader operations, production and warehouse workflows, and sample-barcode management.
 
-See the [main methods API guide (PDF)](docs/RFIDAPI_User_Guide.pdf) or its [Markdown source](docs/RFIDAPI_User_Guide.md) for complete endpoint details.
+See the [main methods API guide (PDF)](docs/user/RFIDAPI_User_Guide.pdf) or its [Markdown source](docs/user/RFIDAPI_User_Guide.md) for complete endpoint details.
 
 ## Requirements
 
