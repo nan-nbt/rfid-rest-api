@@ -146,7 +146,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        var power = UhfService.GetPower();
+        var power = connection.Service.GetPower();
         if (power is null)
         {
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to read reader power.");
@@ -174,7 +174,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status400BadRequest, "Power must be between 0 and 255.");
         }
 
-        if (!UhfService.SetPower((byte)power, save))
+        if (!connection.Service.SetPower((byte)power, save))
         {
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set reader power.");
         }
@@ -195,7 +195,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        var antennas = UhfService.GetEnabledAntennas();
+        var antennas = connection.Service.GetEnabledAntennas();
         if (antennas is null)
         {
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to read reader antenna status.");
@@ -230,7 +230,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status400BadRequest, "Antennas must be unique antenna numbers between 1 and 16.");
         }
 
-        if (!UhfService.SetEnabledAntennas(antennas, save))
+        if (!connection.Service.SetEnabledAntennas(antennas, save))
         {
             return ErrorResponse(StatusCodes.Status502BadGateway, "Failed to set reader antenna status.");
         }
@@ -396,7 +396,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        string hexEpc = await UhfService.ReadSingleEPC();
+        string hexEpc = await connection.Service.ReadSingleEPC();
         string epc = hexEpc.Replace(" ", string.Empty, StringComparison.Ordinal);
 
         if (string.IsNullOrEmpty(epc))
@@ -422,7 +422,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"{sampleBarcode.barcode} {Common.BARCODE_ALREADY_PRODUCTION}");
         }
 
-        var writeEpc = await UhfService.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
+        var writeEpc = await connection.Service.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
 
         if (!writeEpc)
         {
@@ -433,7 +433,7 @@ public class UhfController : ControllerBase
 
         if (!updateResult)
         {
-            var rollbackEpc = await UhfService.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
+            var rollbackEpc = await connection.Service.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
 
             if (!rollbackEpc)
             {
@@ -463,7 +463,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        string hexEpc = await UhfService.ReadSingleEPC();
+        string hexEpc = await connection.Service.ReadSingleEPC();
         string epc = hexEpc.Replace(" ", string.Empty, StringComparison.Ordinal);
 
         if (string.IsNullOrEmpty(epc) || epc.Length < 20)
@@ -496,7 +496,7 @@ public class UhfController : ControllerBase
         string demMk = "1111";
         string inoutMk = "A";
 
-        var writeEpc = await UhfService.WriteSingleEPC(sampleBarcode.rfid_code + demMk);
+        var writeEpc = await connection.Service.WriteSingleEPC(sampleBarcode.rfid_code + demMk);
 
         if (!writeEpc)
         {
@@ -507,7 +507,7 @@ public class UhfController : ControllerBase
 
         if (!updateResult)
         {
-            var rollbackEpc = await UhfService.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
+            var rollbackEpc = await connection.Service.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
 
             if (!rollbackEpc)
             {
@@ -538,7 +538,7 @@ public class UhfController : ControllerBase
             return ErrorResponse(StatusCodes.Status404NotFound, $"The connection_id {connectionId} not found.");
         }
 
-        string hexEpc = await UhfService.ReadSingleEPC();
+        string hexEpc = await connection.Service.ReadSingleEPC();
         string epc = hexEpc.Replace(" ", string.Empty, StringComparison.Ordinal);
 
         if (string.IsNullOrEmpty(epc) || epc.Length < 20)
@@ -577,7 +577,7 @@ public class UhfController : ControllerBase
         string demMk = "0000";
         string inoutMk = "B";
 
-        var writeEpc = await UhfService.WriteSingleEPC(sampleBarcode.rfid_code + demMk);
+        var writeEpc = await connection.Service.WriteSingleEPC(sampleBarcode.rfid_code + demMk);
 
         if (!writeEpc)
         {
@@ -588,7 +588,7 @@ public class UhfController : ControllerBase
 
         if (!updateResult)
         {
-            var rollbackEpc = await UhfService.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
+            var rollbackEpc = await connection.Service.WriteSingleEPC(sampleBarcode.rfid_code + sampleBarcode.dem_mk);
 
             if (!rollbackEpc)
             {

@@ -7,7 +7,13 @@ namespace RFIDAPI.Helpers;
 public static class UhfApi
 {
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-    private extern static int TCPConnect(StringBuilder ip, uint hostport);
+    private static extern int TCPConnect(StringBuilder ip, uint hostport);
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int LinkGetSelected();
+
+    [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int LinkSelect(int id);
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int UHF_GetReceived_EX(ref int uLenUii, byte[] uUii);
@@ -37,7 +43,7 @@ public static class UhfApi
     private static extern int UHFStopGet();
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
-    private extern static void TCPDisconnect();
+    private static extern void TCPDisconnect();
 
     [DllImport("UHFAPI.dll", CallingConvention = CallingConvention.Cdecl)]
     private static extern int UHFWriteData(byte[] uAccessPwd, byte FilterBank, int FilterStartaddr, int FilterLen, byte[]? FilterData, byte uBank, int uPtr, byte uCnt, byte[] uDatabuf);
@@ -54,25 +60,67 @@ public static class UhfApi
      byte[] uReadDatabuf,
      ref int uReadDataLen);
 
-    public static bool TcpConnect(string ip, uint port)
+    internal static Task<T> RunExclusiveAsync<T>(Func<Task<T>> operation)
     {
-        StringBuilder bIp = new StringBuilder();
-        bIp.Append(ip);
-        int result = TCPConnect(bIp, port);
-        if (result == 0)
+        return UhfApiGate.RunExclusiveAsync(operation);
+    }
+
+    internal static T RunExclusive<T>(Func<T> operation)
+    {
+        return UhfApiGate.RunExclusive(operation);
+    }
+
+    internal static Task<T> RunOnReaderAsync<T>(
+        int linkId,
+        Func<int, bool> selectLink,
+        Func<Task<T>> operation,
+        T selectionFailed)
+    {
+        return UhfApiGate.RunOnReaderAsync(linkId, selectLink, operation, selectionFailed);
+    }
+
+    internal static T RunOnReader<T>(int linkId, Func<int, bool> selectLink, Func<T> operation, T selectionFailed)
+    {
+        return UhfApiGate.RunOnReader(linkId, selectLink, operation, selectionFailed);
+    }
+
+    public static bool TryConnectReader(string ip, uint port, out int linkId)
+    {
+        var result = UhfApiGate.RunExclusive(() =>
         {
-            return true;
-        }
-        return false;
+            var address = new StringBuilder(ip);
+            if (TCPConnect(address, port) != 0)
+            {
+                return (Connected: false, LinkId: -1);
+            }
+
+            int selectedLinkId = LinkGetSelected();
+            if (selectedLinkId >= 0)
+            {
+                return (Connected: true, LinkId: selectedLinkId);
+            }
+
+            TCPDisconnect();
+            return (Connected: false, LinkId: -1);
+        });
+
+        linkId = result.LinkId;
+        return result.Connected;
+    }
+
+    public static int GetSelectedLink()
+    {
+        return LinkGetSelected();
+    }
+
+    public static bool SelectLink(int linkId)
+    {
+        return LinkSelect(linkId) == 0;
     }
 
     public static bool StartInventory()
     {
-        int result = UHFInventory();
-        if (result == 0)
-            return true;
-        else
-            return false;
+        return UHFInventory() == 0;
     }
 
     public static bool SetPower(byte power, bool save = false)
@@ -82,8 +130,17 @@ public static class UhfApi
 
     public static bool TryGetPower(out byte power)
     {
-        var result = UHFGetPower(out power);
-        return result == 0;
+        return UHFGetPower(out power) == 0;
+    }
+
+    public static bool GetPower(out byte power)
+    {
+        return TryGetPower(out power);
+    }
+
+    public static int[]? GetEnabledAntennas()
+    {
+        return TryGetEnabledAntennas(out var antennas) ? antennas : null;
     }
 
     public static bool TryGetEnabledAntennas(out int[] antennas)
@@ -127,19 +184,12 @@ public static class UhfApi
 
     public static bool StopInventory()
     {
-        if (UHFStopGet() == 0)
-            return true;
-        else
-            return false;
+        return UHFStopGet() == 0;
     }
 
     public static bool ReadTagFromBuffer(ref int len, ref byte[] data)
     {
-        if (UHF_GetReceived_EX(ref len, data) == 0)
-        {
-            return true;
-        }
-        return false;
+        return UHF_GetReceived_EX(ref len, data) == 0;
     }
 
     public static UhfTagInfo? ReadTagFromBuffer()
@@ -149,28 +199,28 @@ public static class UhfApi
         if (ReadTagFromBuffer(ref uLen, ref bufData))
         {
             string epc_data = string.Empty;
-            string tid_data = string.Empty; //tid數據
+            string tid_data = string.Empty;
             string rssi_data = string.Empty;
             string ant_data = string.Empty;
             string user_data = string.Empty;
 
-            int uii_len = bufData[0];//uii長度
-            int tid_leng = bufData[uii_len + 1];//tid數據長度
-            int tid_idex = uii_len + 2;//tid起始位
+            int uii_len = bufData[0];
+            int tid_leng = bufData[uii_len + 1];
+            int tid_idex = uii_len + 2;
             int rssi_index = 1 + uii_len + 1 + tid_leng;
             int ant_index = rssi_index + 2;
 
             string strData = BitConverter.ToString(bufData, 0, uLen).Replace("-", "");
-            epc_data = strData.Substring(6, uii_len * 2 - 4);  //Epc
+            epc_data = strData.Substring(6, uii_len * 2 - 4);
 
             if (tid_leng > 12)
             {
-                tid_data = strData.Substring(tid_idex * 2, 24); //Tid
-                user_data = strData.Substring(tid_idex * 2 + 24, (tid_leng - 12) * 2); //Tid
+                tid_data = strData.Substring(tid_idex * 2, 24);
+                user_data = strData.Substring(tid_idex * 2 + 24, (tid_leng - 12) * 2);
             }
             else
             {
-                tid_data = strData.Substring(tid_idex * 2, tid_leng * 2); //Tid
+                tid_data = strData.Substring(tid_idex * 2, tid_leng * 2);
                 if (tid_data.Length < 8)
                 {
                     tid_data = "";
@@ -179,26 +229,24 @@ public static class UhfApi
 
             string temp = strData.Substring(rssi_index * 2, 4);
             int rssiTemp = Convert.ToInt32(temp, 16) - 65535;
-            rssi_data = ((float)rssiTemp / 10.0).ToString();// RSSI  =  (0xFED6   -65535)/10
+            rssi_data = ((float)rssiTemp / 10.0).ToString();
             if (!rssi_data.Contains("."))
             {
                 rssi_data = rssi_data + ".0";
             }
             ant_data = Convert.ToInt32((strData.Substring(ant_index * 2, 2)), 16).ToString();
 
-            UhfTagInfo info = new UhfTagInfo();
-            info.Epc = epc_data;
-            info.Tid = tid_data;
-            info.Rssi = rssi_data;
-            info.Ant = ant_data;
-            info.User = user_data;
+            return new UhfTagInfo
+            {
+                Epc = epc_data,
+                Tid = tid_data,
+                Rssi = rssi_data,
+                Ant = ant_data,
+                User = user_data
+            };
+        }
 
-            return info;
-        }
-        else
-        {
-            return null;
-        }
+        return null;
     }
 
     public static void TcpDisconnect()
@@ -208,11 +256,7 @@ public static class UhfApi
 
     public static bool WriteData(byte[] uAccessPwd, byte FilterBank, int FilterStartaddr, int FilterLen, byte[]? FilterData, byte uBank, int uPtr, byte uCnt, byte[] uDatabuf)
     {
-        if (UHFWriteData(uAccessPwd, FilterBank, FilterStartaddr, FilterLen, FilterData, uBank, uPtr, uCnt, uDatabuf) == 0)
-        {
-            return true;
-        }
-        return false;
+        return UHFWriteData(uAccessPwd, FilterBank, FilterStartaddr, FilterLen, FilterData, uBank, uPtr, uCnt, uDatabuf) == 0;
     }
 
     public static string ReadData(byte[] uAccessPwd, byte FilterBank, int FilterStartaddr, int FilterLen, byte[]? FilterData, byte uBank, int uPtr, int uCnt)
