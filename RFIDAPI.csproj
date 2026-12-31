@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Tests/**/*.cs" />
+    <Content Remove="Tests/**" />
+    <None Remove="Tests/**" />
+    <InternalsVisibleTo Include="RFIDAPI.Tests" />
     <Content Include="rfid-icon.ico" />
   </ItemGroup>
 

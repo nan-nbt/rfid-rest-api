@@ -1,7 +1,7 @@
 # RFIDAPI Main Methods API Guide
 
 **UHF reader connection, inventory, antenna and power control, EPC writing, and tag selection**  
-Version 1.2.0 | December 2026
+Version 1.2.1 | December 2026
 
 ## General information
 
